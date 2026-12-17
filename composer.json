@@ -1,0 +1,18 @@
+{
+    "name": "purmali/extension-inspector",
+    "description": "Reads a Purmali extension package statically and reports what it adds, without running its code.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["purmali", "extension", "static-analysis"],
+    "homepage": "https://github.com/h2u/purmali-extension-inspector",
+    "require": {
+        "php": "^8.5",
+        "nikic/php-parser": "^5.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Purmali\\ExtensionInspector\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
