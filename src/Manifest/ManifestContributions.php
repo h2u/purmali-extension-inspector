@@ -19,17 +19,17 @@ final class ManifestContributions
     {
         foreach (self::list($manifest['disks'] ?? []) as $disk) {
             if (is_string($disk['name'] ?? null)) {
-                $out->add('disk', $package.'/'.$disk['name'], ['label' => (string) ($disk['label'] ?? ''), 'public' => (bool) ($disk['public'] ?? false), 'show_in_files' => (bool) ($disk['show_in_files'] ?? false)]);
+                $out->add('disk', $package.'/'.$disk['name'], ['label' => self::text($disk['label'] ?? null), 'public' => (bool) ($disk['public'] ?? false), 'show_in_files' => (bool) ($disk['show_in_files'] ?? false)]);
             }
         }
         foreach (self::list($manifest['permissions'] ?? []) as $permission) {
             if (is_string($permission['key'] ?? null)) {
-                $out->add('permission', $permission['key'], ['label' => (string) ($permission['label'] ?? '')]);
+                $out->add('permission', $permission['key'], ['label' => self::text($permission['label'] ?? null)]);
             }
         }
         $provided = self::provided($manifest);
         foreach ($provided as $point) {
-            $out->add('extension_point', $package.':'.$point['name'], ['label' => (string) ($point['label'] ?? ''), 'version' => (string) ($point['version'] ?? '')]);
+            $out->add('extension_point', $package.':'.$point['name'], ['label' => self::text($point['label'] ?? null), 'version' => self::text($point['version'] ?? null)]);
         }
         $out->points($provided, self::used($manifest));
     }
@@ -105,5 +105,11 @@ final class ManifestContributions
     private static function list(mixed $value): array
     {
         return is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
+    }
+
+    /** A manifest text, or empty when the manifest holds something else there. */
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
     }
 }

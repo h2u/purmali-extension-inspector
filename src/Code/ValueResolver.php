@@ -22,8 +22,13 @@ final class ValueResolver
 
     private int $depth = 0;
 
+    private readonly Budget $budget;
+
     /** @param array<string, array<string, string|int>> $enums backing values of enums outside the package: class => case => value */
-    public function __construct(private readonly ClassLocator $classes, private readonly array $enums = []) {}
+    public function __construct(private readonly ClassLocator $classes, private readonly array $enums = [], ?Budget $budget = null)
+    {
+        $this->budget = $budget ?? new Budget;
+    }
 
     /** The backing value of an enum case, from the package's own enums or the known outside ones. */
     public function enumCase(ClassConstant $case): string|int|null
@@ -48,6 +53,7 @@ final class ValueResolver
         if ($this->depth >= self::MAX_DEPTH) {
             return Value::unknown();
         }
+        $this->budget->spend();
         $this->depth++;
         try {
             return $this->evaluate($expr, $scope);
@@ -56,25 +62,47 @@ final class ValueResolver
         }
     }
 
-    /** The value a package class's method returns when its body is exactly `return <expr>;`, searching parents. */
-    public function methodReturn(string $class, string $method): Value
+    /**
+     * The value a package class's method returns when its body is exactly `return <expr>;`, searching parents.
+     * `static` in that body means $static, the class the method was called on.
+     */
+    public function methodReturn(string $class, string $method, ?string $static = null): Value
     {
+        foreach ($this->lineage($class) as $located) {
+            $node = $located->node->getMethod($method);
+            if ($node === null) {
+                continue;
+            }
+            $stmts = $node->stmts ?? [];
+            if (count($stmts) !== 1 || ! $stmts[0] instanceof Stmt\Return_ || $stmts[0]->expr === null) {
+                return Value::unknown();
+            }
+
+            return $this->resolve($stmts[0]->expr, new Scope($located->name, [], $static ?? $class));
+        }
+
+        return Value::unknown();
+    }
+
+    /**
+     * A package class and its package parents, nearest first; a cycle in `extends` ends the list.
+     *
+     * @return list<LocatedClass>
+     */
+    public function lineage(string $class): array
+    {
+        $lineage = [];
+        $seen = [];
         $located = $this->classes->find($class);
-        if ($located === null) {
-            return Value::unknown();
-        }
-        $node = $located->node->getMethod($method);
-        if ($node === null) {
+        while ($located !== null && ! isset($seen[strtolower($located->name)])) {
+            $this->budget->spend();
+            $seen[strtolower($located->name)] = true;
+            $lineage[] = $located;
             $parent = $this->parent($located);
-
-            return $parent === null ? Value::unknown() : $this->methodReturn($parent, $method);
-        }
-        $stmts = $node->stmts ?? [];
-        if (count($stmts) !== 1 || ! $stmts[0] instanceof Stmt\Return_ || $stmts[0]->expr === null) {
-            return Value::unknown();
+            $located = $parent === null ? null : $this->classes->find($parent);
         }
 
-        return $this->resolve($stmts[0]->expr, new Scope($class));
+        return $lineage;
     }
 
     /** A class constant or enum case of a package class (searching parents), or a reference for other classes. */
@@ -83,25 +111,22 @@ final class ValueResolver
         if (! $this->classes->owns($class)) {
             return Value::known(new ClassConstant($class, $name));
         }
-        $located = $this->classes->find($class);
-        if ($located === null) {
-            return Value::unknown();
-        }
-        foreach ($located->node->stmts as $stmt) {
-            if ($stmt instanceof Stmt\ClassConst) {
-                foreach ($stmt->consts as $const) {
-                    if ($const->name->toString() === $name) {
-                        return $this->resolve($const->value, new Scope($class));
+        foreach ($this->lineage($class) as $located) {
+            foreach ($located->node->stmts as $stmt) {
+                if ($stmt instanceof Stmt\ClassConst) {
+                    foreach ($stmt->consts as $const) {
+                        if ($const->name->toString() === $name) {
+                            return $this->resolve($const->value, new Scope($located->name));
+                        }
                     }
                 }
-            }
-            if ($stmt instanceof Stmt\EnumCase && $stmt->name->toString() === $name) {
-                return Value::known(new ClassConstant($class, $name));
+                if ($stmt instanceof Stmt\EnumCase && $stmt->name->toString() === $name) {
+                    return Value::known(new ClassConstant($located->name, $name));
+                }
             }
         }
-        $parent = $this->parent($located);
 
-        return $parent === null ? Value::unknown() : $this->constant($parent, $name);
+        return Value::unknown();
     }
 
     private function evaluate(Expr $expr, Scope $scope): Value
@@ -189,8 +214,10 @@ final class ValueResolver
         if ($class === null || ! $expr->name instanceof Identifier || ! $this->classes->owns($class)) {
             return Value::unknown();
         }
+        // `self::`, `static::` and `parent::` keep the class the outer call was made on; a named class does not.
+        $forwards = $expr->class instanceof Name && in_array($expr->class->toLowerString(), ['self', 'static', 'parent'], true);
 
-        return $this->methodReturn($class, $expr->name->toString());
+        return $this->methodReturn($class, $expr->name->toString(), $forwards ? $scope->static : null);
     }
 
     private function object(Expr\New_ $expr, Scope $scope): Value
@@ -223,8 +250,11 @@ final class ValueResolver
             return null;
         }
         $lower = $name->toLowerString();
-        if ($lower === 'self' || $lower === 'static') {
+        if ($lower === 'self') {
             return $scope->class;
+        }
+        if ($lower === 'static') {
+            return $scope->static;
         }
         if ($lower === 'parent') {
             $located = $scope->class === null ? null : $this->classes->find($scope->class);

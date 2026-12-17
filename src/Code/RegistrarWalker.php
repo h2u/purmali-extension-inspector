@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Purmali\ExtensionInspector\Code;
 
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArgPlaceholder;
 use PhpParser\Node\Expr;
@@ -30,7 +31,12 @@ final class RegistrarWalker
 
     private bool $pages = false;
 
-    public function __construct(private readonly ClassLocator $classes, private readonly ValueResolver $resolver) {}
+    private readonly Budget $budget;
+
+    public function __construct(private readonly ClassLocator $classes, private readonly ValueResolver $resolver, ?Budget $budget = null)
+    {
+        $this->budget = $budget ?? new Budget;
+    }
 
     /**
      * @param  array<string, mixed>  $manifest
@@ -48,7 +54,7 @@ final class RegistrarWalker
         if ($method === null || $method->params === [] || ! $method->params[0]->var instanceof Expr\Variable || ! is_string($method->params[0]->var->name)) {
             return 'Entry class '.$entry.' has no register() method';
         }
-        $frame = new Frame($entry, new Scope($entry), [$method->params[0]->var->name => new Receiver('PackageRegistrar')]);
+        $frame = new Frame($located->name, new Scope($located->name), [$method->params[0]->var->name => new Receiver('PackageRegistrar')]);
         $this->stack = [$entry.'::register'];
         $this->statements($method->stmts ?? [], $frame, $package, $out);
         if ($this->pages) {
@@ -70,7 +76,17 @@ final class RegistrarWalker
         return $frame;
     }
 
+    /** Walks one statement, then forgets every variable it changed in a way the walk does not follow. */
     private function statement(Stmt $stmt, Frame $frame, string $package, ManifestBuilder $out): Frame
+    {
+        $this->budget->spend();
+        $expr = $stmt instanceof Stmt\Expression || $stmt instanceof Stmt\Return_ ? $stmt->expr : null;
+        $modelled = $expr instanceof Expr\Assign && $expr->var instanceof Expr\Variable && is_string($expr->var->name) ? $expr : null;
+
+        return $this->effects($stmt, $frame, $package, $out)->after(Writes::of($stmt, $modelled, $this->parameters($frame)));
+    }
+
+    private function effects(Stmt $stmt, Frame $frame, string $package, ManifestBuilder $out): Frame
     {
         switch (true) {
             case $stmt instanceof Stmt\Expression:
@@ -95,8 +111,13 @@ final class RegistrarWalker
                 $this->statements($stmt->finally->stmts ?? [], $frame, $package, $out);
 
                 return $frame;
-            case $stmt instanceof Stmt\Block || $stmt instanceof Stmt\For_ || $stmt instanceof Stmt\While_ || $stmt instanceof Stmt\Do_:
+            case $stmt instanceof Stmt\Block:
                 $this->statements($stmt->stmts, $frame, $package, $out);
+
+                return $frame;
+            case $stmt instanceof Stmt\For_ || $stmt instanceof Stmt\While_ || $stmt instanceof Stmt\Do_:
+                // A later pass may see values an earlier one assigned, so the loop's own writes are unknown from the start.
+                $this->statements($stmt->stmts, $frame->after(Writes::of($stmt, null, $this->parameters($frame))), $package, $out);
 
                 return $frame;
             case $stmt instanceof Stmt\Switch_:
@@ -113,6 +134,7 @@ final class RegistrarWalker
     private function loop(Stmt\Foreach_ $loop, Frame $frame, string $package, ManifestBuilder $out): Frame
     {
         $items = $this->resolver->resolve($loop->expr, $frame->scope);
+        $frame = $frame->after(Writes::of($loop->stmts, null, $this->parameters($frame)));
         $valueVar = $loop->valueVar instanceof Expr\Variable && is_string($loop->valueVar->name) ? $loop->valueVar->name : null;
         $keyVar = $loop->keyVar instanceof Expr\Variable && is_string($loop->keyVar->name) ? $loop->keyVar->name : null;
         if (! $items->isKnown() || ! is_array($items->value()) || $valueVar === null) {
@@ -161,7 +183,9 @@ final class RegistrarWalker
             return [null, $frame];
         }
         if ($expr instanceof Expr\StaticCall && $expr->class instanceof Name && $expr->name instanceof Identifier) {
-            $this->follow($this->resolver->className($expr->class, $frame->scope), $expr->name->toString(), $expr->args, $frame, $package, $out);
+            // `self::`, `static::` and `parent::` keep `$this`; a named class is called without one.
+            $relative = in_array($expr->class->toLowerString(), ['self', 'static', 'parent'], true);
+            $this->follow($this->resolver->className($expr->class, $frame->scope), $expr->name->toString(), $expr->args, $frame, $package, $out, $relative ? $frame->class : null);
 
             return [null, $frame];
         }
@@ -269,8 +293,9 @@ final class RegistrarWalker
      *
      * @param  array<Arg|ArgPlaceholder|VariadicPlaceholder>  $args
      */
-    private function follow(?string $class, string $method, array $args, Frame $frame, string $package, ManifestBuilder $out): void
+    private function follow(?string $class, string $method, array $args, Frame $frame, string $package, ManifestBuilder $out, ?string $instance = null): void
     {
+        $this->budget->spend();
         $receivers = [];
         foreach ($args as $position => $arg) {
             if ($arg instanceof Arg && ! $arg->unpack) {
@@ -287,7 +312,8 @@ final class RegistrarWalker
         if ($node === null || in_array($owner.'::'.$method, $this->stack, true)) {
             return;
         }
-        $callee = new Frame($owner, new Scope($owner), []);
+        $instance ??= $class;
+        $callee = new Frame($instance, new Scope($owner, [], $instance), []);
         foreach ($node->params as $index => $param) {
             if (! $param->var instanceof Expr\Variable || ! is_string($param->var->name)) {
                 continue;
@@ -319,16 +345,64 @@ final class RegistrarWalker
     /** @return array{0: string, 1: ?Stmt\ClassMethod} the class that declares the method, searching parents */
     private function method(string $class, string $method): array
     {
-        $located = $this->classes->find($class);
-        while ($located !== null) {
+        foreach ($this->resolver->lineage($class) as $located) {
             $node = $located->node->getMethod($method);
             if ($node !== null) {
                 return [$located->name, $node];
             }
-            $parent = $this->resolver->parent($located);
-            $located = $parent === null ? null : $this->classes->find($parent);
         }
 
         return [$class, null];
+    }
+
+    /**
+     * The parameters of what a call reaches, so {@see Writes} knows which arguments it may change: none for registrar
+     * and builder methods, the declared ones for package methods and internal functions, unknown otherwise.
+     *
+     * @return \Closure(Expr\CallLike): ?list<array{name: string, byRef: bool, variadic: bool}>
+     */
+    private function parameters(Frame $frame): \Closure
+    {
+        $declared = fn (?Stmt\ClassMethod $node): ?array => $node === null ? null
+            : array_values(array_map(fn (Node\Param $param) => ['name' => $param->var instanceof Expr\Variable && is_string($param->var->name) ? $param->var->name : '', 'byRef' => $param->byRef, 'variadic' => $param->variadic], $node->params));
+
+        return function (Expr\CallLike $call) use ($frame, $declared): ?array {
+            if ($call instanceof Expr\FuncCall) {
+                $name = $call->name instanceof Name ? $call->name->toString() : null;
+                if ($name === null || ! function_exists($name)) {
+                    return null;
+                }
+                $function = new \ReflectionFunction($name);
+
+                return $function->isInternal() ? array_map(fn (\ReflectionParameter $p) => ['name' => $p->getName(), 'byRef' => $p->isPassedByReference(), 'variadic' => $p->isVariadic()], $function->getParameters()) : null;
+            }
+            if ($call instanceof Expr\MethodCall || $call instanceof Expr\NullsafeMethodCall) {
+                $root = $call->var;
+                while ($root instanceof Expr\MethodCall || $root instanceof Expr\NullsafeMethodCall) {
+                    $root = $root->var;
+                }
+                if ($root instanceof Expr\Variable && is_string($root->name) && $frame->receiver($root->name) !== null) {
+                    return [];
+                }
+                $class = $call->var instanceof Expr\Variable && $call->var->name === 'this' ? $frame->class : null;
+
+                return $class === null || ! $call->name instanceof Identifier ? null : $declared($this->method($class, $call->name->toString())[1]);
+            }
+            if ($call instanceof Expr\StaticCall || $call instanceof Expr\New_) {
+                $class = $call->class instanceof Name ? $this->resolver->className($call->class, $frame->scope) : null;
+                $method = $call instanceof Expr\New_ ? '__construct' : ($call->name instanceof Identifier ? $call->name->toString() : null);
+                if ($class === null || $method === null) {
+                    return null;
+                }
+                if (! $this->classes->owns($class)) {
+                    // Purmali's own value objects and registrars take nothing by reference.
+                    return str_starts_with(ltrim($class, '\\'), 'Purmali\\') ? [] : null;
+                }
+
+                return $declared($this->method($class, $method)[1]) ?? ($call instanceof Expr\New_ ? [] : null);
+            }
+
+            return null;
+        };
     }
 }

@@ -96,7 +96,7 @@ final class Vocabulary
             'PackageRegistrar::uninstall' => self::make(['callback']),
             'PackageRegistrar::fieldType' => self::make(['type', 'editor'], 'field_type', fn (C $c) => $c->method('type', 'key')),
             'PackageRegistrar::attributeEntity' => self::make(['entity'], 'attribute_entity', fn (C $c) => $c->constructed('entity', 0, 'key')),
-            'PackageRegistrar::attribute' => self::make(['entity', 'definition'], 'attribute', fn (C $c) => ($e = $c->string('entity')) === null || ! is_string($k = ($c->value('definition')['key'] ?? null)) ? null : $e."\n".$k),
+            'PackageRegistrar::attribute' => self::make(['entity', 'definition'], 'attribute', fn (C $c) => ($e = $c->string('entity')) === null || ! is_array($d = $c->value('definition')) || ! is_string($k = $d['key'] ?? null) ? null : $e."\n".$k),
             'PackageRegistrar::textEntity' => self::make(['name', 'audience'], 'text_entity', fn (C $c) => ($n = $c->string('name')) === null || preg_match('#^([a-z][a-z0-9]*)/#', $c->package, $m) !== 1 ? null : $m[1].'_'.$n),
             'PackageRegistrar::form' => self::make(['schema'], 'form', fn (C $c) => ($n = $c->constructed('schema', 0, 'name')) === null ? null : $c->package.'/'.$n, fn (C $c) => ['label' => $c->constructed('schema', 1, 'titleKey')]),
             'PackageRegistrar::formAction' => self::make(['action'], 'form_action', fn (C $c) => $c->method('action', 'key'), fn (C $c) => ['label' => $c->method('action', 'labelKey')]),

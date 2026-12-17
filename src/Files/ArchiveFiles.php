@@ -16,8 +16,13 @@ final class ArchiveFiles implements PackageFiles
 
     private const MANIFEST = 'extension.json';
 
+    /** Finder's resource forks; the CMS installer ignores them too. */
+    private const IGNORED = '__MACOSX/';
+
     /** @var list<string> */
     private array $notes = [];
+
+    private int $bytes = 0;
 
     /** @param array<string, int> $entries relative path => index */
     private function __construct(private readonly \ZipArchive $zip, private readonly array $entries) {}
@@ -37,7 +42,9 @@ final class ArchiveFiles implements PackageFiles
             if (str_starts_with($name, '/') || str_contains($name, '\\') || Paths::safe($name) === null) {
                 throw new InspectionFailed('unsafe_entry', $name);
             }
-            $names[$name] = $index;
+            if (! str_starts_with($name, self::IGNORED)) {
+                $names[$name] = $index;
+            }
         }
         $prefix = self::prefix(array_keys($names));
         if ($prefix === null) {
@@ -68,7 +75,7 @@ final class ArchiveFiles implements PackageFiles
         }
         $contents = $this->zip->getFromIndex($this->entries[$relative], self::MAX_FILE_BYTES + 1);
 
-        return $contents === false || strlen($contents) > self::MAX_FILE_BYTES ? null : $contents;
+        return $contents === false || strlen($contents) > self::MAX_FILE_BYTES ? null : $this->count($contents);
     }
 
     public function files(string $directory): array
@@ -109,5 +116,16 @@ final class ArchiveFiles implements PackageFiles
         $prefix = reset($tops).'/';
 
         return in_array($prefix.self::MANIFEST, $names, true) ? $prefix : null;
+    }
+
+    /** @throws InspectionFailed once the inspection has read more than {@see PackageFiles::MAX_TOTAL_BYTES} */
+    private function count(string $contents): string
+    {
+        $this->bytes += strlen($contents);
+        if ($this->bytes > self::MAX_TOTAL_BYTES) {
+            throw new InspectionFailed('package_too_large');
+        }
+
+        return $contents;
     }
 }

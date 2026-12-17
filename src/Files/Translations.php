@@ -13,28 +13,21 @@ final class Translations
 {
     private const RESERVED = ['core', 'site', 'validation', 'auth', 'pagination', 'passwords'];
 
-    /** @var array<string, array<string, string>> locale => key => text */
+    /** @var array<string, array<string, true>> path => keys it holds; texts are read again only when asked for */
     private array $catalogs = [];
 
-    public function __construct(PackageFiles $files, string $package)
+    /** @var list<string> */
+    private readonly array $prefixes;
+
+    public function __construct(private readonly PackageFiles $files, string $package)
     {
         [$vendor, $name] = explode('/', $package, 2);
         $name = str_replace('-', '_', $name);
-        $prefixes = [$name.'.', str_replace('-', '_', $vendor).'.'.$name.'.'];
+        $this->prefixes = [$name.'.', str_replace('-', '_', $vendor).'.'.$name.'.'];
         foreach ($files->files('lang') as $path) {
-            $locale = basename($path, '.json');
-            if (! str_ends_with($path, '.json') || preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/', $locale) !== 1) {
-                continue;
-            }
-            $values = json_decode((string) $files->read($path), true);
-            if (! is_array($values) || ($values !== [] && array_is_list($values))) {
-                continue;
-            }
-            foreach ($values as $key => $text) {
-                $key = (string) $key;
-                if (is_string($text) && ! in_array(explode('.', $key)[0], self::RESERVED, true) && array_any($prefixes, fn (string $prefix) => str_starts_with($key, $prefix))) {
-                    $this->catalogs[$locale][$key] = $text;
-                }
+            if (self::locale($path) !== null) {
+                $keys = array_map(fn () => true, $this->catalog($path));
+                $keys === [] || $this->catalogs[$path] = $keys;
             }
         }
         ksort($this->catalogs, SORT_STRING);
@@ -43,8 +36,11 @@ final class Translations
     /** @return list<string> every key, sorted */
     public function keys(): array
     {
-        $keys = array_keys(array_merge(...array_values($this->catalogs ?: [[]])));
-        $keys = array_map('strval', $keys);
+        $keys = [];
+        foreach ($this->catalogs as $catalog) {
+            $keys += $catalog;
+        }
+        $keys = array_map('strval', array_keys($keys));
         sort($keys, SORT_STRING);
 
         return $keys;
@@ -60,14 +56,42 @@ final class Translations
     {
         $wanted = array_flip($keys);
         $texts = [];
-        foreach ($this->catalogs as $locale => $catalog) {
-            $named = array_intersect_key($catalog, $wanted);
-            if ($named !== []) {
-                ksort($named, SORT_STRING);
-                $texts[$locale] = $named;
+        foreach ($this->catalogs as $path => $catalog) {
+            if (array_intersect_key($catalog, $wanted) === []) {
+                continue;
+            }
+            $named = array_intersect_key($this->catalog($path), $wanted);
+            $locale = (string) self::locale($path);
+            $texts[$locale] = [...$texts[$locale] ?? [], ...$named];
+            ksort($texts[$locale], SORT_STRING);
+        }
+        ksort($texts, SORT_STRING);
+
+        return $texts;
+    }
+
+    private static function locale(string $path): ?string
+    {
+        $locale = basename($path, '.json');
+
+        return str_ends_with($path, '.json') && preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/', $locale) === 1 ? $locale : null;
+    }
+
+    /** @return array<string, string> the file's texts in the package namespace; empty when it is not a JSON object */
+    private function catalog(string $path): array
+    {
+        $values = json_decode((string) $this->files->read($path), true);
+        if (! is_array($values) || ($values !== [] && array_is_list($values))) {
+            return [];
+        }
+        $catalog = [];
+        foreach ($values as $key => $text) {
+            $key = (string) $key;
+            if (is_string($text) && ! in_array(explode('.', $key)[0], self::RESERVED, true) && array_any($this->prefixes, fn (string $prefix) => str_starts_with($key, $prefix))) {
+                $catalog[$key] = $text;
             }
         }
 
-        return $texts;
+        return $catalog;
     }
 }

@@ -25,12 +25,15 @@ final class ClassLocator
     /** @var list<string> */
     private array $errors = [];
 
-    /** @param array<string, mixed> $autoload manifest `autoload`: namespace prefix => directory */
+    /** Brackets, parentheses and braces open at once; deeper code is refused before parsing, which would exhaust memory. */
+    public const MAX_NESTING = 256;
+
+    /** @param array<mixed> $autoload manifest `autoload`: namespace prefix => directory; other entries are ignored */
     public function __construct(private readonly PackageFiles $files, array $autoload)
     {
         $map = [];
         foreach ($autoload as $prefix => $directory) {
-            if (is_string($directory)) {
+            if (is_string($prefix) && is_string($directory)) {
                 $map[trim($prefix, '\\').'\\'] = trim($directory, '/');
             }
         }
@@ -43,16 +46,32 @@ final class ClassLocator
      *
      * @return list<Stmt>
      *
-     * @throws Error when the code does not parse
+     * @throws Error when the code does not parse or is nested too deeply
      */
     public static function parse(string $code): array
     {
+        self::assertShallow($code);
         $stmts = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
         $traverser = new NodeTraverser(new NameResolver);
         /** @var list<Stmt> $resolved */
         $resolved = $traverser->traverse($stmts);
 
         return $resolved;
+    }
+
+    /** @throws Error when brackets, parentheses or braces nest deeper than {@see MAX_NESTING} */
+    private static function assertShallow(string $code): void
+    {
+        $depth = 0;
+        foreach (\PhpToken::tokenize($code) as $token) {
+            if ($token->text === '(' || $token->text === '[' || $token->text === '{' || $token->id === T_CURLY_OPEN || $token->id === T_DOLLAR_OPEN_CURLY_BRACES) {
+                if (++$depth > self::MAX_NESTING) {
+                    throw new Error('Code is nested more than '.self::MAX_NESTING.' levels deep');
+                }
+            } elseif ($token->text === ')' || $token->text === ']' || $token->text === '}') {
+                $depth = max(0, $depth - 1);
+            }
+        }
     }
 
     public function find(string $class): ?LocatedClass

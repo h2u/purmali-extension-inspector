@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Purmali\ExtensionInspector;
 
+use Purmali\ExtensionInspector\Code\Budget;
 use Purmali\ExtensionInspector\Code\ClassLocator;
 use Purmali\ExtensionInspector\Code\MigrationTables;
 use Purmali\ExtensionInspector\Code\RegistrarWalker;
@@ -47,11 +48,21 @@ final class Inspector
         $out = new ManifestBuilder($package, $manifest['version'], is_int($manifest['skynet_sdk'] ?? null) ? $manifest['skynet_sdk'] : null);
         ManifestContributions::declared($package, $manifest, $out);
         $classes = new ClassLocator($files, is_array($manifest['autoload'] ?? null) ? $manifest['autoload'] : []);
-        $resolver = new ValueResolver($classes, Vocabulary::ENUMS);
-        $failure = is_string($manifest['entry'] ?? null) ? (new RegistrarWalker($classes, $resolver))->walk($manifest['entry'], $package, $manifest, $out) : null;
+        $budget = new Budget;
+        $resolver = new ValueResolver($classes, Vocabulary::ENUMS, $budget);
         $translations = new Translations($files, $package);
+        // Anything the package's code makes the walk throw ends the walk; only what the manifest itself states stays.
+        try {
+            $failure = is_string($manifest['entry'] ?? null) ? (new RegistrarWalker($classes, $resolver, $budget))->walk($manifest['entry'], $package, $manifest, $out) : null;
+            if ($failure === null) {
+                ManifestContributions::staged($package, $manifest, $resolver, $out);
+            }
+        } catch (InspectionFailed $error) {
+            throw $error;
+        } catch (\Throwable $error) {
+            $failure = $error->getMessage();
+        }
         if ($failure === null) {
-            ManifestContributions::staged($package, $manifest, $resolver, $out);
             foreach ($translations->keys() as $key) {
                 $out->add('translation', $key);
             }
@@ -61,7 +72,14 @@ final class Inspector
             $out->note('recording_failed');
             $out->error($failure);
         }
-        $tables = (new MigrationTables($resolver))->tables($files);
+        $budget->refill();
+        try {
+            $tables = (new MigrationTables($resolver))->tables($files);
+        } catch (InspectionFailed $error) {
+            throw $error;
+        } catch (\Throwable) {
+            $tables = ['names' => [], 'complete' => false];
+        }
         foreach ($tables['names'] as $table) {
             $out->table($table);
         }

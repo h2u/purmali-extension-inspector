@@ -45,7 +45,9 @@ final class MigrationTables
 
                 continue;
             }
-            foreach ($this->calls($stmts) as [$call, $constants]) {
+            [$calls, $followed] = $this->calls($stmts);
+            $complete = $complete && $followed;
+            foreach ($calls as [$call, $constants]) {
                 $name = $this->name($call, $constants);
                 if ($name === null) {
                     $complete = false;
@@ -61,13 +63,17 @@ final class MigrationTables
     }
 
     /**
+     * Schema calls in `up()` and in the migration's own methods it calls through `$this`; false when `up()` reaches
+     * code through `$this` that cannot be followed.
+     *
      * @param  array<Node>  $stmts
-     * @return list<array{0: Expr\StaticCall|Expr\MethodCall, 1: array<string, Expr>}>
+     * @return array{0: list<array{0: Expr\StaticCall|Expr\MethodCall, 1: array<string, Expr>}>, 1: bool}
      */
     private function calls(array $stmts): array
     {
         $finder = new NodeFinder;
         $calls = [];
+        $followed = true;
         $classes = $finder->findInstanceOf($stmts, Stmt\Class_::class);
         foreach ($classes === [] ? [null] : $classes as $class) {
             $constants = [];
@@ -77,7 +83,7 @@ final class MigrationTables
                 }
             }
             $up = $class?->getMethod('up');
-            $scope = $up === null ? ($class === null ? $stmts : [$class]) : [$up];
+            $scope = $class === null ? $stmts : ($up === null ? [$class] : $this->reachable($class, $up, $followed));
             foreach ($finder->find($scope, fn (Node $node) => $this->isSchemaCall($node)) as $call) {
                 if ($call instanceof Expr\StaticCall || $call instanceof Expr\MethodCall) {
                     $calls[] = [$call, $constants];
@@ -85,7 +91,41 @@ final class MigrationTables
             }
         }
 
-        return $calls;
+        return [$calls, $followed];
+    }
+
+    /**
+     * `up()` and every method of the class it reaches through `$this->method()`.
+     *
+     * @param  bool  $followed  set to false when `$this` is used in a way that cannot be followed
+     * @return list<Stmt\ClassMethod>
+     */
+    private function reachable(Stmt\Class_ $class, Stmt\ClassMethod $up, bool &$followed): array
+    {
+        $finder = new NodeFinder;
+        $reached = [strtolower($up->name->toString()) => $up];
+        $pending = [$up];
+        while ($pending !== []) {
+            $method = array_pop($pending);
+            $uses = count($finder->find($method->stmts ?? [], fn (Node $node) => $node instanceof Expr\Variable && $node->name === 'this'));
+            $calls = 0;
+            foreach ($finder->findInstanceOf($method->stmts ?? [], Expr\MethodCall::class) as $call) {
+                $target = $call->var instanceof Expr\Variable && $call->var->name === 'this' && $call->name instanceof Identifier ? $class->getMethod($call->name->toString()) : null;
+                if ($target === null) {
+                    continue;
+                }
+                $calls++;
+                $key = strtolower($target->name->toString());
+                if (! isset($reached[$key])) {
+                    $reached[$key] = $target;
+                    $pending[] = $target;
+                }
+            }
+            // Every other use of `$this` (a property, an undeclared method, passing it on) may reach a table unseen.
+            $followed = $followed && $uses === $calls;
+        }
+
+        return array_values($reached);
     }
 
     private function isSchemaCall(Node $node): bool

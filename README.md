@@ -14,8 +14,13 @@ Safety limits apply:
 - An archive with an entry whose path is absolute or contains `..` is refused.
 - In a folder, symlinks are not followed.
 - A file larger than 2 MiB is skipped with the note `file_too_large`.
+- An inspection that would read more than 64 MiB in all is refused (`package_too_large`).
+- Code nested more than 256 brackets deep is not parsed, and the walk stops after a fixed number of steps
+  (cyclic `extends`, helpers or constants that multiply without end). Either way the package is treated as not read
+  (`recording_failed` or `schema_incomplete`) instead of stalling.
+- A ZIP's `__MACOSX/` folder is ignored, as in the CMS installer.
 
-When a package cannot be read, `InspectionFailed` is thrown. Its reason is one of `package_unreadable`, `archive_unreadable`, `too_many_entries`, `unsafe_entry`, `manifest_missing` and `manifest_invalid`.
+When a package cannot be read, `InspectionFailed` is thrown. Its reason is one of `package_unreadable`, `archive_unreadable`, `too_many_entries`, `unsafe_entry`, `manifest_missing`, `manifest_invalid` and `package_too_large`.
 
 ## Usage
 
@@ -47,7 +52,7 @@ $inspection->texts();           // translation strings for the labels it reports
 - **From `extension.json`:** disks, permissions, extension points and the points the package uses.
 - **From the registrar class named by `entry`:** every call on the Purmali SDK registrars that the package makes in its `register` method. This includes calls made inside helper methods and helper classes, through builder variables, in fluent chains and in `foreach` loops over literal arrays. Examples: pages, routes, settings, forms, email, AI, Skynet panels and robots rules. The full list of contribution kinds is in `src/Output/Groups.php`.
 - **Constant values:** arguments are resolved from literals, class and enum constants, and methods whose body is a single `return`.
-- **From `database/migrations`:** the names of tables created or changed in `up()`, through `Schema::create`, `Schema::table` and `Schema::connection(...)`.
+- **From `migrations/`:** the names of tables created or changed in `up()` and the migration's own methods it calls through `$this`, through `Schema::create`, `Schema::table` and `Schema::connection(...)`.
 - **From `lang/*.json`:** the package's own translation strings.
 
 ## What it does not detect
@@ -60,12 +65,12 @@ $inspection->texts();           // translation strings for the labels it reports
 
 `manifest()['notes']` lists anything that limits how complete the result is:
 
-| Note                 | Meaning                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `recording_failed`   | The registrar could not be read. Only what `extension.json` declares is reported, and `error` holds the reason. |
-| `inspection_partial` | Some contributions depend on runtime values and were left out.                                                  |
-| `schema_incomplete`  | A migration creates or changes a table whose name could not be resolved.                                        |
-| `file_too_large`     | A file over 2 MiB was skipped.                                                                                  |
+| Note                 | Meaning                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `recording_failed`   | The registrar could not be read. Only what `extension.json` declares is reported, and `error` holds the reason.                           |
+| `inspection_partial` | Some contributions depend on runtime values and were left out.                                                                            |
+| `schema_incomplete`  | A migration could not be read, or reaches tables the inspector cannot follow (an unresolved name, code through `$this` it cannot follow). |
+| `file_too_large`     | A file over 2 MiB was skipped.                                                                                                            |
 
 ## Development
 
