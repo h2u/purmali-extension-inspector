@@ -1,0 +1,5 @@
+{
+    "id": "acme/values",
+    "version": "1.0.0",
+    "autoload": {"Acme\\Values\\": "src/"}
+}
