@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Purmali\ExtensionInspector;
 
+use Purmali\ExtensionInspector\Code\ClassLocator;
+use Purmali\ExtensionInspector\Code\RegistrarWalker;
+use Purmali\ExtensionInspector\Code\ValueResolver;
 use Purmali\ExtensionInspector\Files\ArchiveFiles;
 use Purmali\ExtensionInspector\Files\DirectoryFiles;
 use Purmali\ExtensionInspector\Files\PackageFiles;
@@ -40,7 +43,18 @@ final class Inspector
         $manifest = $this->manifest($files);
         $package = $manifest['id'];
         $out = new ManifestBuilder($package, $manifest['version'], is_int($manifest['skynet_sdk'] ?? null) ? $manifest['skynet_sdk'] : null);
-        ManifestContributions::add($package, $manifest, $out);
+        ManifestContributions::declared($package, $manifest, $out);
+        $classes = new ClassLocator($files, is_array($manifest['autoload'] ?? null) ? $manifest['autoload'] : []);
+        $resolver = new ValueResolver($classes, Vocabulary::ENUMS);
+        $failure = is_string($manifest['entry'] ?? null) ? (new RegistrarWalker($classes, $resolver))->walk($manifest['entry'], $package, $manifest, $out) : null;
+        if ($failure === null) {
+            ManifestContributions::staged($package, $manifest, $resolver, $out);
+        } else {
+            $out->discardAll();
+            ManifestContributions::declared($package, $manifest, $out);
+            $out->note('recording_failed');
+            $out->error($failure);
+        }
         foreach ($files->notes() as $note) {
             $out->note($note);
         }

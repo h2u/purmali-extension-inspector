@@ -58,6 +58,16 @@ final class ManifestBuilder
         return false;
     }
 
+    /** Forgets every entry, note and flag gathered so far: the entry class could not be walked. */
+    public function discardAll(): void
+    {
+        $this->contributions = [];
+        $this->notes = [];
+        $this->tables = [];
+        $this->schemaComplete = true;
+        $this->uninstall = false;
+    }
+
     public function note(string $note): void
     {
         $this->notes[] = $note;

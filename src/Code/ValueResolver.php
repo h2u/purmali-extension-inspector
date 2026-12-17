@@ -22,7 +22,26 @@ final class ValueResolver
 
     private int $depth = 0;
 
-    public function __construct(private readonly ClassLocator $classes) {}
+    /** @param array<string, array<string, string|int>> $enums backing values of enums outside the package: class => case => value */
+    public function __construct(private readonly ClassLocator $classes, private readonly array $enums = []) {}
+
+    /** The backing value of an enum case, from the package's own enums or the known outside ones. */
+    public function enumCase(ClassConstant $case): string|int|null
+    {
+        if (isset($this->enums[$case->class][$case->name])) {
+            return $this->enums[$case->class][$case->name];
+        }
+        $located = $this->classes->find($case->class);
+        foreach ($located === null ? [] : $located->node->stmts as $stmt) {
+            if ($stmt instanceof Stmt\EnumCase && $stmt->name->toString() === $case->name && $stmt->expr !== null) {
+                $value = $this->resolve($stmt->expr, new Scope($case->class))->value();
+
+                return is_string($value) || is_int($value) ? $value : null;
+            }
+        }
+
+        return null;
+    }
 
     public function resolve(Expr $expr, Scope $scope): Value
     {
@@ -97,6 +116,7 @@ final class ValueResolver
             $expr instanceof Expr\ClassConstFetch => $this->classConstant($expr, $scope),
             $expr instanceof Expr\PropertyFetch => $this->enumValue($expr, $scope),
             $expr instanceof Expr\New_ => $this->object($expr, $scope),
+            $expr instanceof Expr\StaticCall => $this->staticCall($expr, $scope),
             $expr instanceof Expr\Variable => is_string($expr->name) ? ($scope->variable($expr->name) ?? Value::unknown()) : Value::unknown(),
             default => Value::unknown(),
         };
@@ -150,24 +170,27 @@ final class ValueResolver
         return strtolower($name) === 'class' ? Value::known($class) : $this->constant($class, $name);
     }
 
-    /** `Enum::Case->value` of a backed enum in the package. */
+    /** `Enum::Case->value` of a backed enum of the package or a known outside enum. */
     private function enumValue(Expr\PropertyFetch $expr, Scope $scope): Value
     {
         if (! $expr->name instanceof Identifier || $expr->name->toString() !== 'value' || ! $expr->var instanceof Expr\ClassConstFetch) {
             return Value::unknown();
         }
         $case = $this->resolve($expr->var, $scope)->value();
-        if (! $case instanceof ClassConstant) {
+        $value = $case instanceof ClassConstant ? $this->enumCase($case) : null;
+
+        return $value === null ? Value::unknown() : Value::known($value);
+    }
+
+    /** `X::factory()` of a package class whose body is a single `return`. */
+    private function staticCall(Expr\StaticCall $expr, Scope $scope): Value
+    {
+        $class = $this->className($expr->class, $scope);
+        if ($class === null || ! $expr->name instanceof Identifier || ! $this->classes->owns($class)) {
             return Value::unknown();
         }
-        $located = $this->classes->find($case->class);
-        foreach ($located === null ? [] : $located->node->stmts as $stmt) {
-            if ($stmt instanceof Stmt\EnumCase && $stmt->name->toString() === $case->name && $stmt->expr !== null) {
-                return $this->resolve($stmt->expr, new Scope($case->class));
-            }
-        }
 
-        return Value::unknown();
+        return $this->methodReturn($class, $expr->name->toString());
     }
 
     private function object(Expr\New_ $expr, Scope $scope): Value
@@ -194,7 +217,7 @@ final class ValueResolver
     }
 
     /** Fully qualified class name of a name node; self, static and parent relative to the scope's class. */
-    private function className(Expr|Name $name, Scope $scope): ?string
+    public function className(Expr|Name $name, Scope $scope): ?string
     {
         if (! $name instanceof Name) {
             return null;
@@ -212,7 +235,7 @@ final class ValueResolver
         return $name->toString();
     }
 
-    private function parent(LocatedClass $located): ?string
+    public function parent(LocatedClass $located): ?string
     {
         return $located->node instanceof Stmt\Class_ ? $located->node->extends?->toString() : null;
     }
