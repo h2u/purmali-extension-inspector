@@ -1,22 +1,27 @@
 {
-    "id": "acme/declared",
-    "version": "2.1.0",
-    "label": "Declared",
-    "skynet_sdk": 1,
-    "engines": ["pgsql"],
-    "disks": [
-        {"name": "uploads", "label": "acme/declared::disks.uploads", "public": true, "show_in_files": true},
-        {"name": "cache", "label": "acme/declared::disks.cache"}
-    ],
-    "permissions": [
-        {"key": "acme.declared.manage", "label": "acme/declared::permissions.manage"}
-    ],
-    "extension_points": {
-        "widgets": {"version": "1.0.0", "label": "acme/declared::points.widgets", "description": null, "contract": null}
+  "id": "acme/declared",
+  "version": "2.1.0",
+  "label": "Declared",
+  "skynet_sdk": 1,
+  "engines": ["pgsql"],
+  "disks": [
+    {
+      "name": "uploads",
+      "label": "acme/declared::disks.uploads",
+      "public": true,
+      "show_in_files": true
     },
-    "uses_points": {"acme/other:cards": "^1.0"},
-    "settings": [
-        {"key": "color"},
-        {"key": "size"}
-    ]
+    { "name": "cache", "label": "acme/declared::disks.cache" }
+  ],
+  "permissions": [{ "key": "acme.declared.manage", "label": "acme/declared::permissions.manage" }],
+  "extension_points": {
+    "widgets": {
+      "version": "1.0.0",
+      "label": "acme/declared::points.widgets",
+      "description": null,
+      "contract": null
+    }
+  },
+  "uses_points": { "acme/other:cards": "^1.0" },
+  "settings": [{ "key": "color" }, { "key": "size" }]
 }

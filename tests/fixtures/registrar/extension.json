@@ -1,11 +1,11 @@
 {
-    "id": "acme/kit",
-    "version": "3.0.0",
-    "label": "acme/kit::name",
-    "skynet_sdk": 1,
-    "entry": "Acme\\Kit\\KitExtension",
-    "autoload": {"Acme\\Kit\\": "src/"},
-    "field_types": [{"class": "Acme\\Kit\\ColorType", "editor": "color"}],
-    "attributes": [{"entity": "page", "key": "mood", "type": "string"}],
-    "ai_providers": ["Acme\\Kit\\KitAi"]
+  "id": "acme/kit",
+  "version": "3.0.0",
+  "label": "acme/kit::name",
+  "skynet_sdk": 1,
+  "entry": "Acme\\Kit\\KitExtension",
+  "autoload": { "Acme\\Kit\\": "src/" },
+  "field_types": [{ "class": "Acme\\Kit\\ColorType", "editor": "color" }],
+  "attributes": [{ "entity": "page", "key": "mood", "type": "string" }],
+  "ai_providers": ["Acme\\Kit\\KitAi"]
 }

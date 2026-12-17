@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Purmali\ExtensionInspector\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Purmali\ExtensionInspector\Inspection;
 use Purmali\ExtensionInspector\Inspector;
 use Purmali\ExtensionInspector\Tests\Support\Zips;
 
@@ -34,7 +35,7 @@ final class TranslationsTest extends TestCase
     }
 
     /** @param array<string, string|false> $files */
-    private function inspect(array $files, string $register = ''): \Purmali\ExtensionInspector\Inspection
+    private function inspect(array $files, string $register = ''): Inspection
     {
         $entry = "<?php\nnamespace Acme\\Blog;\nfinal class BlogExtension { public function register(\$package): void { $register } }\n";
 

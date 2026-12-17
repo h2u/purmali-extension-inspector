@@ -12,6 +12,7 @@ use Purmali\ExtensionInspector\Code\ClassConstant;
 use Purmali\ExtensionInspector\Code\ClassLocator;
 use Purmali\ExtensionInspector\Code\ObjectValue;
 use Purmali\ExtensionInspector\Code\Scope;
+use Purmali\ExtensionInspector\Code\Value;
 use Purmali\ExtensionInspector\Code\ValueResolver;
 use Purmali\ExtensionInspector\Files\DirectoryFiles;
 
@@ -64,7 +65,7 @@ final class ValueResolverTest extends TestCase
 
     public function test_variables_come_from_the_scope(): void
     {
-        $scope = $this->scope()->with('name', \Purmali\ExtensionInspector\Code\Value::known('bound'));
+        $scope = $this->scope()->with('name', Value::known('bound'));
 
         self::assertSame('bound', $this->resolver->resolve($this->expr('$name'), $scope)->value());
         self::assertFalse($this->resolver->resolve($this->expr('$other'), $scope)->isKnown());
@@ -102,7 +103,7 @@ final class ValueResolverTest extends TestCase
         return $value->value();
     }
 
-    private function resolve(string $code): \Purmali\ExtensionInspector\Code\Value
+    private function resolve(string $code): Value
     {
         return $this->resolver->resolve($this->expr($code), $this->scope());
     }
@@ -116,6 +117,7 @@ final class ValueResolverTest extends TestCase
     {
         $stmts = ClassLocator::parse("<?php namespace Acme\\Values; use Acme\\Values\\Names as N; return $code;");
         $return = (new NodeFinder)->findFirstInstanceOf($stmts, Return_::class);
+        self::assertNotNull($return?->expr);
 
         return $return->expr;
     }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Purmali\ExtensionInspector\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Purmali\ExtensionInspector\Inspector;
 use Purmali\ExtensionInspector\InspectionFailed;
+use Purmali\ExtensionInspector\Inspector;
 
 final class ManifestOnlyTest extends TestCase
 {

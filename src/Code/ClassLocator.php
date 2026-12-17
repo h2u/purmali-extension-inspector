@@ -30,7 +30,7 @@ final class ClassLocator
     {
         $map = [];
         foreach ($autoload as $prefix => $directory) {
-            if (is_string($prefix) && is_string($directory)) {
+            if (is_string($directory)) {
                 $map[trim($prefix, '\\').'\\'] = trim($directory, '/');
             }
         }
@@ -49,8 +49,10 @@ final class ClassLocator
     {
         $stmts = (new ParserFactory)->createForNewestSupportedVersion()->parse($code) ?? [];
         $traverser = new NodeTraverser(new NameResolver);
+        /** @var list<Stmt> $resolved */
+        $resolved = $traverser->traverse($stmts);
 
-        return $traverser->traverse($stmts);
+        return $resolved;
     }
 
     public function find(string $class): ?LocatedClass

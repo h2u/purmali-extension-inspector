@@ -64,8 +64,8 @@ final class Vocabulary
 
     /**
      * @return array{params: list<string>, kind: ?string, id: ?Closure, facts: ?Closure, returns: ?string}|null
-     *   `params`: parameter names in order, a variadic one prefixed with `...`; `id`: C => string|list<string>|null;
-     *   `facts`: C => array (a null fact is unknown); `returns`: receiver short name, `self`, or null
+     *                                                                                                          `params`: parameter names in order, a variadic one prefixed with `...`; `id`: C => string|list<string>|null;
+     *                                                                                                          `facts`: C => array (a null fact is unknown); `returns`: receiver short name, `self`, or null
      */
     public static function rule(string $receiver, string $method): ?array
     {

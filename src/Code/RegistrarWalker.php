@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Purmali\ExtensionInspector\Code;
 
 use PhpParser\Node\Arg;
+use PhpParser\Node\ArgPlaceholder;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\VariadicPlaceholder;
 use Purmali\ExtensionInspector\Output\ManifestBuilder;
 use Purmali\ExtensionInspector\Vocabulary;
 
@@ -167,7 +169,7 @@ final class RegistrarWalker
         return [null, $frame];
     }
 
-    /** @param array<Arg|\PhpParser\Node\VariadicPlaceholder> $args */
+    /** @param array<Arg|ArgPlaceholder|VariadicPlaceholder> $args */
     private function apply(Receiver $receiver, string $method, array $args, Frame $frame, string $package, ManifestBuilder $out): ?Receiver
     {
         $rule = Vocabulary::rule($receiver->name, $method);
@@ -189,7 +191,9 @@ final class RegistrarWalker
             return null;
         }
 
-        return new Receiver($rule['returns'], $rule['returns'] === 'PackagePointContributions' ? ['point' => $arguments['key'] ?? Value::unknown()] : []);
+        $key = $arguments['key'] ?? null;
+
+        return new Receiver($rule['returns'], $rule['returns'] === 'PackagePointContributions' ? ['point' => $key instanceof Value ? $key : Value::unknown()] : []);
     }
 
     /**
@@ -220,7 +224,7 @@ final class RegistrarWalker
      * Arguments by parameter name, each walked first so builders passed as arguments are known.
      *
      * @param  list<string>  $params
-     * @param  array<Arg|\PhpParser\Node\VariadicPlaceholder>  $args
+     * @param  array<Arg|ArgPlaceholder|VariadicPlaceholder>  $args
      * @return array<string, Value|list<Value>>
      */
     private function arguments(array $params, array $args, Frame $frame, string $package, ManifestBuilder $out): array
@@ -263,7 +267,7 @@ final class RegistrarWalker
     /**
      * Walks a package method that receives a registrar or builder, with its parameters bound to the arguments.
      *
-     * @param  array<Arg|\PhpParser\Node\VariadicPlaceholder>  $args
+     * @param  array<Arg|ArgPlaceholder|VariadicPlaceholder>  $args
      */
     private function follow(?string $class, string $method, array $args, Frame $frame, string $package, ManifestBuilder $out): void
     {
@@ -299,7 +303,7 @@ final class RegistrarWalker
         array_pop($this->stack);
     }
 
-    /** @param array<Arg|\PhpParser\Node\VariadicPlaceholder> $args */
+    /** @param array<Arg|ArgPlaceholder|VariadicPlaceholder> $args */
     private function argument(array $args, int $index, string $name): ?Expr
     {
         foreach ($args as $arg) {

@@ -1,11 +1,80 @@
 # Purmali extension inspector
 
-Reads a Purmali extension package (ZIP or folder) statically and reports what it adds — pages, settings,
-permissions, tables and other contributions — without running any of its code.
+Reads a Purmali extension package, either a ZIP archive or a folder, and reports what it adds: pages, settings, permissions, tables and other contributions.
 
-Used by Purmali core and by the Purmali extension registry, so both report the same result for the same package.
+Purmali core and the Purmali extension registry both use it. They therefore report exactly the same list for the same package.
 
-**Status:** early development; the API is not usable yet.
+## It never runs package code
+
+The inspector parses PHP source with `nikic/php-parser` and reads JSON. It never includes, requires, evals or autoloads a file from the package. It never extracts an archive to disk: entries are read straight from the ZIP.
+
+Safety limits apply:
+
+- An archive with more than 10,000 entries is refused.
+- An archive with an entry whose path is absolute or contains `..` is refused.
+- In a folder, symlinks are not followed.
+- A file larger than 2 MiB is skipped with the note `file_too_large`.
+
+When a package cannot be read, `InspectionFailed` is thrown. Its reason is one of `package_unreadable`, `archive_unreadable`, `too_many_entries`, `unsafe_entry`, `manifest_missing` and `manifest_invalid`.
+
+## Usage
+
+```bash
+composer require purmali/extension-inspector
+```
+
+```php
+use Purmali\ExtensionInspector\InspectionFailed;
+use Purmali\ExtensionInspector\Inspector;
+
+try {
+    $inspection = (new Inspector)->archive('/path/to/acme-blog-1.2.0.zip');
+    // or: (new Inspector)->directory('/path/to/extensions/acme/blog');
+} catch (InspectionFailed $e) {
+    // Not a readable extension package: $e->getMessage() says why.
+}
+
+$inspection->package();         // "acme/blog"
+$inspection->version();         // "1.2.0"
+$inspection->manifest('pgsql'); // contribution manifest, format 1
+$inspection->texts();           // translation strings for the labels it reports
+```
+
+`manifest()` takes the database engine the package will be installed on. The engine is recorded in the manifest's `schema` section.
+
+## What it detects
+
+- **From `extension.json`:** disks, permissions, extension points and the points the package uses.
+- **From the registrar class named by `entry`:** every call on the Purmali SDK registrars that the package makes in its `register` method. This includes calls made inside helper methods and helper classes, through builder variables, in fluent chains and in `foreach` loops over literal arrays. Examples: pages, routes, settings, forms, email, AI, Skynet panels and robots rules. The full list of contribution kinds is in `src/Output/Groups.php`.
+- **Constant values:** arguments are resolved from literals, class and enum constants, and methods whose body is a single `return`.
+- **From `database/migrations`:** the names of tables created or changed in `up()`, through `Schema::create`, `Schema::table` and `Schema::connection(...)`.
+- **From `lang/*.json`:** the package's own translation strings.
+
+## What it does not detect
+
+- Values that are only known at runtime, such as config, the database or environment variables. A contribution whose id cannot be resolved is left out and the note `inspection_partial` is added.
+- Columns and indexes. Tables are reported by name only.
+- Code reached through closures, dynamic method names or classes outside the package.
+
+## Notes
+
+`manifest()['notes']` lists anything that limits how complete the result is:
+
+| Note                 | Meaning                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `recording_failed`   | The registrar could not be read. Only what `extension.json` declares is reported, and `error` holds the reason. |
+| `inspection_partial` | Some contributions depend on runtime values and were left out.                                                  |
+| `schema_incomplete`  | A migration creates or changes a table whose name could not be resolved.                                        |
+| `file_too_large`     | A file over 2 MiB was skipped.                                                                                  |
+
+## Development
+
+```bash
+composer check        # pint --test, phpstan (level 8), phpunit
+npm run format:check  # prettier for JSON and Markdown
+```
+
+The release archive contains only `src/`, `composer.json`, `LICENSE` and this file.
 
 ## License
 

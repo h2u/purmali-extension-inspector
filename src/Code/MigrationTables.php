@@ -79,7 +79,9 @@ final class MigrationTables
             $up = $class?->getMethod('up');
             $scope = $up === null ? ($class === null ? $stmts : [$class]) : [$up];
             foreach ($finder->find($scope, fn (Node $node) => $this->isSchemaCall($node)) as $call) {
-                $calls[] = [$call, $constants];
+                if ($call instanceof Expr\StaticCall || $call instanceof Expr\MethodCall) {
+                    $calls[] = [$call, $constants];
+                }
             }
         }
 
@@ -91,14 +93,17 @@ final class MigrationTables
         if (! ($node instanceof Expr\StaticCall || $node instanceof Expr\MethodCall) || ! $node->name instanceof Identifier || ! in_array($node->name->toString(), self::CALLS, true)) {
             return false;
         }
-        $target = $node instanceof Expr\StaticCall ? $node : $node->var;
-        if ($node instanceof Expr\MethodCall) {
-            if (! $target instanceof Expr\StaticCall || ! $target->name instanceof Identifier || $target->name->toString() !== 'connection') {
-                return false;
-            }
+        if ($node instanceof Expr\StaticCall) {
+            return self::isSchema($node);
         }
+        $target = $node->var;
 
-        return $target instanceof Expr\StaticCall && $target->class instanceof Name && $target->class->getLast() === 'Schema';
+        return $target instanceof Expr\StaticCall && $target->name instanceof Identifier && $target->name->toString() === 'connection' && self::isSchema($target);
+    }
+
+    private static function isSchema(Expr\StaticCall $call): bool
+    {
+        return $call->class instanceof Name && $call->class->getLast() === 'Schema';
     }
 
     /** @param array<string, Expr> $constants the migration class's own constants */

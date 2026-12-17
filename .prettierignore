@@ -1,0 +1,7 @@
+# Pint owns PHP.
+**/*.php
+/vendor/
+/node_modules/
+/.phpunit.cache/
+composer.lock
+package-lock.json

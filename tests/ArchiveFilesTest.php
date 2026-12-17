@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Purmali\ExtensionInspector\Tests;
 
 use PHPUnit\Framework\TestCase;
-use Purmali\ExtensionInspector\Inspector;
 use Purmali\ExtensionInspector\InspectionFailed;
+use Purmali\ExtensionInspector\Inspector;
 use Purmali\ExtensionInspector\Tests\Support\Zips;
 
 final class ArchiveFilesTest extends TestCase
@@ -48,7 +48,7 @@ final class ArchiveFilesTest extends TestCase
         $json = json_decode((string) file_get_contents(self::MINIMAL.'/extension.json'), true);
         $json['entry'] = 'Acme\\Minimal\\Extension';
         $json['autoload'] = ['Acme\\Minimal\\' => 'src/'];
-        $zip = Zips::make(['extension.json' => json_encode($json), 'src/Extension.php' => '<?php '.str_repeat(' ', 2 * 1024 * 1024 + 1)]);
+        $zip = Zips::make(['extension.json' => (string) json_encode($json), 'src/Extension.php' => '<?php '.str_repeat(' ', 2 * 1024 * 1024 + 1)]);
 
         $manifest = (new Inspector)->archive($zip)->manifest('pgsql');
 

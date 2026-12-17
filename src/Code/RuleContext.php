@@ -60,7 +60,9 @@ final class RuleContext
         }
         $value = $this->value($name);
 
-        return is_string($value) ? $value : ($value instanceof ClassConstant ? $this->resolver->enumCase($value) : null);
+        $case = is_string($value) ? $value : ($value instanceof ClassConstant ? $this->resolver->enumCase($value) : null);
+
+        return $case === null ? null : (string) $case;
     }
 
     /**
