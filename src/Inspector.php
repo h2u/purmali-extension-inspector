@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Purmali\ExtensionInspector;
 
 use Purmali\ExtensionInspector\Code\ClassLocator;
+use Purmali\ExtensionInspector\Code\MigrationTables;
 use Purmali\ExtensionInspector\Code\RegistrarWalker;
 use Purmali\ExtensionInspector\Code\ValueResolver;
 use Purmali\ExtensionInspector\Files\ArchiveFiles;
 use Purmali\ExtensionInspector\Files\DirectoryFiles;
 use Purmali\ExtensionInspector\Files\PackageFiles;
+use Purmali\ExtensionInspector\Files\Translations;
 use Purmali\ExtensionInspector\Manifest\ManifestContributions;
 use Purmali\ExtensionInspector\Output\ManifestBuilder;
 
@@ -47,19 +49,31 @@ final class Inspector
         $classes = new ClassLocator($files, is_array($manifest['autoload'] ?? null) ? $manifest['autoload'] : []);
         $resolver = new ValueResolver($classes, Vocabulary::ENUMS);
         $failure = is_string($manifest['entry'] ?? null) ? (new RegistrarWalker($classes, $resolver))->walk($manifest['entry'], $package, $manifest, $out) : null;
+        $translations = new Translations($files, $package);
         if ($failure === null) {
             ManifestContributions::staged($package, $manifest, $resolver, $out);
+            foreach ($translations->keys() as $key) {
+                $out->add('translation', $key);
+            }
         } else {
             $out->discardAll();
             ManifestContributions::declared($package, $manifest, $out);
             $out->note('recording_failed');
             $out->error($failure);
         }
+        $tables = (new MigrationTables($resolver))->tables($files);
+        foreach ($tables['names'] as $table) {
+            $out->table($table);
+        }
+        if (! $tables['complete']) {
+            $out->schemaIncomplete();
+        }
         foreach ($files->notes() as $note) {
             $out->note($note);
         }
+        $labels = [...$out->labels(), ...(is_string($manifest['label'] ?? null) ? [$manifest['label']] : [])];
 
-        return new Inspection($out, $package, $manifest['version']);
+        return new Inspection($out, $package, $manifest['version'], $translations->texts($labels));
     }
 
     /** @return array<string, mixed> with string `id` and `version` */

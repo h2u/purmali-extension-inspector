@@ -68,6 +68,12 @@ final class ManifestBuilder
         $this->uninstall = false;
     }
 
+    /** @return list<string> every string `label` fact gathered so far */
+    public function labels(): array
+    {
+        return array_values(array_filter(array_map(fn (array $entry) => $entry['facts']['label'] ?? null, $this->contributions), 'is_string'));
+    }
+
     public function note(string $note): void
     {
         $this->notes[] = $note;
