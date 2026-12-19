@@ -123,7 +123,7 @@ final class HostilePackageTest extends TestCase
     {
         $manifest = (new Inspector)->archive(Zips::make([
             'extension.json' => (string) json_encode(['id' => 'acme/x', 'version' => '1.0.0', 'entry' => 'Acme\\X\\XExtension', 'autoload' => ['src/']]),
-        ]))->manifest('pgsql');
+        ]))->manifest();
 
         self::assertSame(['recording_failed'], $manifest['notes']);
     }
@@ -136,7 +136,7 @@ final class HostilePackageTest extends TestCase
                 'extension.json' => (string) json_encode(['id' => 'acme/x', 'version' => '1.0.0',
                     'permissions' => [['key' => 'acme.x.view', 'label' => ['x']]], 'disks' => [['name' => 'files', 'label' => ['x']]],
                     'extension_points' => ['cards' => ['version' => ['1'], 'label' => ['x']]]]),
-            ]))->manifest('pgsql');
+            ]))->manifest();
         } finally {
             restore_error_handler();
         }
@@ -187,7 +187,7 @@ final class HostilePackageTest extends TestCase
         $manifest = (new Inspector)->archive(Zips::make([
             'pkg/extension.json' => (string) json_encode(['id' => 'acme/x', 'version' => '1.0.0']),
             '__MACOSX/pkg/._extension.json' => 'metadata',
-        ]))->manifest('pgsql');
+        ]))->manifest();
 
         self::assertSame('acme/x', $manifest['package']);
     }
@@ -237,6 +237,6 @@ final class HostilePackageTest extends TestCase
             $entries["src/$class.php"] = self::HEAD.$code."\n";
         }
 
-        return (new Inspector)->archive(Zips::make([...$entries, ...$files]))->manifest('pgsql');
+        return (new Inspector)->archive(Zips::make([...$entries, ...$files]))->manifest();
     }
 }

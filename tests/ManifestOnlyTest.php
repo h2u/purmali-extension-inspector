@@ -14,14 +14,14 @@ final class ManifestOnlyTest extends TestCase
 
     public function test_minimal_package_has_settings_entry_and_empty_complete_schema(): void
     {
-        $manifest = (new Inspector)->directory(self::FIXTURES.'minimal')->manifest('pgsql');
+        $manifest = (new Inspector)->directory(self::FIXTURES.'minimal')->manifest();
 
         self::assertSame(1, $manifest['format']);
         self::assertSame('acme/minimal', $manifest['package']);
         self::assertSame('1.0.0', $manifest['version']);
         self::assertSame(1, $manifest['sdk']);
         self::assertSame([['kind' => 'settings', 'group' => 'settings', 'id' => 'acme/minimal', 'facts' => ['count' => 0]]], $manifest['contributions']);
-        self::assertSame(['complete' => true, 'engine' => 'pgsql', 'notes' => [], 'statements' => 0, 'tables' => []], $manifest['schema']);
+        self::assertSame(['complete' => true, 'notes' => [], 'statements' => 0, 'tables' => []], $manifest['schema']);
         self::assertSame(['core' => ['settings', 'key_value', 'attribute_values', 'mounts', 'route_overrides', 'handler_states'], 'tables' => [], 'uninstall_callback' => false], $manifest['removes']);
         self::assertSame([], $manifest['notes']);
         self::assertSame([], $manifest['extension_points']);
@@ -31,7 +31,7 @@ final class ManifestOnlyTest extends TestCase
 
     public function test_disks_permissions_and_points_come_from_extension_json(): void
     {
-        $manifest = (new Inspector)->directory(self::FIXTURES.'declared')->manifest('mysql');
+        $manifest = (new Inspector)->directory(self::FIXTURES.'declared')->manifest();
 
         self::assertSame([
             ['kind' => 'disk', 'group' => 'storage', 'id' => 'acme/declared/cache', 'facts' => ['label' => 'acme/declared::disks.cache', 'public' => false, 'show_in_files' => false]],
@@ -42,12 +42,12 @@ final class ManifestOnlyTest extends TestCase
         ], $manifest['contributions']);
         self::assertSame([['contract' => null, 'description' => null, 'label' => 'acme/declared::points.widgets', 'name' => 'widgets', 'version' => '1.0.0']], $manifest['extension_points']);
         self::assertSame([['point' => 'acme/other:cards', 'range' => '^1.0']], $manifest['uses_points']);
-        self::assertSame('mysql', $manifest['schema']['engine']);
+        self::assertArrayNotHasKey('engine', $manifest['schema']);
     }
 
     public function test_output_is_sorted_like_contribution_manifest_build(): void
     {
-        $manifest = (new Inspector)->directory(self::FIXTURES.'declared')->manifest('pgsql');
+        $manifest = (new Inspector)->directory(self::FIXTURES.'declared')->manifest();
 
         $pairs = array_map(fn (array $entry) => [$entry['kind'], $entry['id']], $manifest['contributions']);
         $sorted = $pairs;

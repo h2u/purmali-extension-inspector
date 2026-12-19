@@ -110,7 +110,7 @@ final class ManifestBuilder
     }
 
     /** @return array<string, mixed> */
-    public function build(string $engine): array
+    public function build(): array
     {
         $contributions = array_values($this->contributions);
         foreach ($this->tables as $name => $owned) {
@@ -134,7 +134,7 @@ final class ManifestBuilder
             'contributions' => array_map(fn (array $entry) => [...$entry, 'facts' => self::sorted($entry['facts'])], $contributions),
             'extension_points' => array_map(self::sorted(...), $this->extensionPoints),
             'uses_points' => array_map(self::sorted(...), $this->usesPoints),
-            'schema' => self::sorted(['engine' => $engine, 'tables' => $tables, 'statements' => 0, 'complete' => $this->schemaComplete, 'notes' => $schemaNotes]),
+            'schema' => self::sorted(['tables' => $tables, 'statements' => 0, 'complete' => $this->schemaComplete, 'notes' => $schemaNotes]),
             'removes' => self::sorted(['core' => self::CORE_PURGE, 'tables' => array_keys(array_filter($this->tables)), 'uninstall_callback' => $this->uninstall]),
             'notes' => $notes,
             ...($this->error === null ? [] : ['error' => $this->error]),

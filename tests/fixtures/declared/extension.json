@@ -3,7 +3,6 @@
   "version": "2.1.0",
   "label": "Declared",
   "skynet_sdk": 1,
-  "engines": ["pgsql"],
   "disks": [
     {
       "name": "uploads",

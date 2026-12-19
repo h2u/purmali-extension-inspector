@@ -23,13 +23,13 @@ final class Inspection
     }
 
     /**
-     * The contribution manifest, format 1, for one database engine (`pgsql` or `mysql`).
+     * The contribution manifest, format 1.
      *
      * @return array<string, mixed>
      */
-    public function manifest(string $engine): array
+    public function manifest(): array
     {
-        return $this->builder->build($engine);
+        return $this->builder->build();
     }
 
     /**

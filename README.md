@@ -41,11 +41,9 @@ try {
 
 $inspection->package();         // "acme/blog"
 $inspection->version();         // "1.2.0"
-$inspection->manifest('pgsql'); // contribution manifest, format 1
+$inspection->manifest();        // contribution manifest, format 1
 $inspection->texts();           // translation strings for the labels it reports
 ```
-
-`manifest()` takes the database engine the package will be installed on. The engine is recorded in the manifest's `schema` section.
 
 ## What it detects
 

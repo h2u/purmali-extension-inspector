@@ -17,7 +17,7 @@ final class TranslationsTest extends TestCase
             'lang/en.json' => json_encode(['blog_kit.title' => 'Blog', 'acme.blog_kit.menu' => 'Menu', 'core.title' => 'No', 'other.x' => 'No']),
             'lang/lv.json' => json_encode(['blog_kit.title' => 'Blogs', 'blog_kit.only_lv' => 'Tikai']),
             'lang/notes.txt' => 'ignored',
-        ])->manifest('pgsql');
+        ])->manifest();
 
         $translations = array_values(array_filter($manifest['contributions'], fn (array $e) => $e['kind'] === 'translation'));
         self::assertSame(['acme.blog_kit.menu', 'blog_kit.only_lv', 'blog_kit.title'], array_column($translations, 'id'));

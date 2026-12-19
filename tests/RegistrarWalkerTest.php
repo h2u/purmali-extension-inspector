@@ -14,7 +14,7 @@ final class RegistrarWalkerTest extends TestCase
 
     public function test_every_vocabulary_method_produces_its_entry(): void
     {
-        $manifest = (new Inspector)->directory(self::FIXTURES.'registrar')->manifest('pgsql');
+        $manifest = (new Inspector)->directory(self::FIXTURES.'registrar')->manifest();
         $label = fn (string $key) => ['label' => 'acme/kit::'.$key];
         $expected = [
             ['attribute', "page\nmood", []], ['attribute', "page\ntone", []],
@@ -135,7 +135,7 @@ final class RegistrarWalkerTest extends TestCase
             'missing class' => [],
             'no register method' => ['src/XExtension.php' => '<?php namespace Acme\\X; final class XExtension {}'],
         ] as $case => $files) {
-            $manifest = (new Inspector)->archive(Zips::make(['extension.json' => $this->manifestJson(), ...$files]))->manifest('pgsql');
+            $manifest = (new Inspector)->archive(Zips::make(['extension.json' => $this->manifestJson(), ...$files]))->manifest();
 
             self::assertSame([], $manifest['contributions'], $case);
             self::assertSame(['recording_failed'], $manifest['notes'], $case);
@@ -162,7 +162,7 @@ final class RegistrarWalkerTest extends TestCase
             $files["src/$class.php"] = "<?php\nnamespace Acme\\X;\n$body\n";
         }
 
-        return (new Inspector)->archive(Zips::make($files))->manifest('pgsql');
+        return (new Inspector)->archive(Zips::make($files))->manifest();
     }
 
     private function manifestJson(?string $label = 'acme/x::name'): string

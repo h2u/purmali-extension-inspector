@@ -2,6 +2,5 @@
   "id": "acme/minimal",
   "version": "1.0.0",
   "label": "Minimal",
-  "skynet_sdk": 1,
-  "engines": ["pgsql", "mysql"]
+  "skynet_sdk": 1
 }

@@ -50,17 +50,17 @@ final class ArchiveFilesTest extends TestCase
         $json['autoload'] = ['Acme\\Minimal\\' => 'src/'];
         $zip = Zips::make(['extension.json' => (string) json_encode($json), 'src/Extension.php' => '<?php '.str_repeat(' ', 2 * 1024 * 1024 + 1)]);
 
-        $manifest = (new Inspector)->archive($zip)->manifest('pgsql');
+        $manifest = (new Inspector)->archive($zip)->manifest();
 
         self::assertContains('file_too_large', $manifest['notes']);
     }
 
     public function test_archive_and_directory_give_the_same_manifest(): void
     {
-        $directory = (new Inspector)->directory(__DIR__.'/fixtures/declared')->manifest('pgsql');
+        $directory = (new Inspector)->directory(__DIR__.'/fixtures/declared')->manifest();
 
-        self::assertSame($directory, (new Inspector)->archive(Zips::fromDirectory(__DIR__.'/fixtures/declared'))->manifest('pgsql'));
-        self::assertSame($directory, (new Inspector)->archive(Zips::fromDirectory(__DIR__.'/fixtures/declared', 'acme-declared/'))->manifest('pgsql'));
+        self::assertSame($directory, (new Inspector)->archive(Zips::fromDirectory(__DIR__.'/fixtures/declared'))->manifest());
+        self::assertSame($directory, (new Inspector)->archive(Zips::fromDirectory(__DIR__.'/fixtures/declared', 'acme-declared/'))->manifest());
     }
 
     public function test_archive_without_manifest_is_refused(): void

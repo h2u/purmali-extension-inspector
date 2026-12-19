@@ -63,6 +63,6 @@ final class MigrationTablesTest extends TestCase
      */
     private function inspect(array $files): array
     {
-        return (new Inspector)->archive(Zips::make(['extension.json' => (string) json_encode(['id' => 'acme/records', 'version' => '1.0.0']), ...$files]))->manifest('pgsql');
+        return (new Inspector)->archive(Zips::make(['extension.json' => (string) json_encode(['id' => 'acme/records', 'version' => '1.0.0']), ...$files]))->manifest();
     }
 }
