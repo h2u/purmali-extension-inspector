@@ -23,7 +23,7 @@ final class Inspection
     }
 
     /**
-     * The contribution manifest, format 1, for one database engine (`pgsql`, `mysql` or `mongodb`).
+     * The contribution manifest, format 1, for one database engine (`pgsql` or `mysql`).
      *
      * @return array<string, mixed>
      */

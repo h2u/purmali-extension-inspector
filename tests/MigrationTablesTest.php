@@ -22,7 +22,7 @@ final class MigrationTablesTest extends TestCase
                     public function up(): void
                     {
                         Schema::create('acme_records_items', function ($table) { $table->id(); });
-                        Schema::connection('mongodb')->create(self::TABLE, fn ($t) => null);
+                        Schema::connection('reporting')->create(self::TABLE, fn ($t) => null);
                         Schema::table('users', function ($table) { $table->string('nickname'); });
                     }
                     public function down(): void { Schema::dropIfExists('acme_records_items'); }
