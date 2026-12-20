@@ -4,3 +4,13 @@ composer.lock
 .phpunit.cache/
 .phpunit.result.cache
 .superpowers/
+
+# Public agent files: AGENTS.md and CLAUDE.md. Personal agent setup stays local
+# and untracked: AGENTS.local.md, .agents/local/ and the tool folders below.
+/AGENTS.local.md
+/.agents/local/
+/.agents/skills/
+/.claude/*
+/.codex/
+/.cursor/
+*graphify*
