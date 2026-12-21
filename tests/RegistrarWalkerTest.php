@@ -49,6 +49,7 @@ final class RegistrarWalkerTest extends TestCase
             ['content_security_source', 'acme/kit/script-src/https://cdn.example', []],
             ['content_security_source', 'acme/kit/script-src/https://js.example', []],
             ['robots_rule', 'acme/kit.private', $label('robots')], ['llms_section', 'acme/kit.about', $label('llms')],
+            ['sitemap_urls', 'acme/kit.products', $label('sitemap')],
             ['page', 'acme/kit/Dashboard', ['label' => 'acme/kit::page.dashboard', 'permission' => 'acme.kit.view']],
             ['page', 'acme/kit/Reports', ['label' => 'acme/kit::page.reports', 'permission' => 'acme.kit.view']],
             ['navigation_group', 'acme/kit/Menu', ['label' => 'acme/kit::name']],

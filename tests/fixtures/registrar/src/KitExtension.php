@@ -60,7 +60,8 @@ final class KitExtension
         $package->piiDetectors()->add('iban', null);
         $package->aiKnowledge()->source(new Things);
         $package->contentSecurity()->allow(ContentSecurityDirective::Script, 'https://cdn.example', 'https://js.example');
-        $package->seo()->robots('private', 'acme/kit::robots', [])->llmsSection('about', 'acme/kit::llms', null);
+        $package->seo()->robots('private', 'acme/kit::robots', [])->llmsSection('about', 'acme/kit::llms', null)
+            ->sitemap('products', 'acme/kit::sitemap', []);
         $package->page('Dashboard', 'acme/kit::page.dashboard', 'dashboard', 'acme.kit.view');
         $package->page('Reports', 'acme/kit::page.reports', 'reports', 'acme.kit.view');
         $package->dashboardSection('Stats', 'acme/kit::stats', 'stats', 'acme.kit.view', [], null);
