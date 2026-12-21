@@ -53,6 +53,7 @@ final class KitExtension
         $package->markdown()->register('callout', 'block', 'acme/kit::callout', [], null);
         $package->schedule()->register('cleanup', 'acme/kit::cleanup', null);
         $package->operations()->register('rebuild', 'Acme\\Kit\\Rebuild');
+        $package->logChannels()->register('jobs', 'acme/kit::log.jobs');
         $package->api()->area(new ApiAbilityArea('acme.kit', 'acme/kit::api', 'desc'));
         $package->api()->operation(new ApiOperation('acme.kit.list', null, '/items', 'acme.kit', 'manage', 'Acme\\Kit\\List', []));
         $package->pylon()->schedule('sync', null)->everyFiveMinutes();
