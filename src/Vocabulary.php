@@ -164,6 +164,7 @@ final class Vocabulary
             'PackageRegistrar::seo' => $builder('PackageSeo'),
             'PackageSeo::robots' => self::make(['name', 'label', 'rules'], 'robots_rule', $packaged('name', '.'), $label('label'), 'self'),
             'PackageSeo::llmsSection' => self::make(['name', 'label', 'section'], 'llms_section', $packaged('name', '.'), $label('label'), 'self'),
+            'PackageSeo::sitemap' => self::make(['name', 'label', 'urls'], 'sitemap_urls', $packaged('name', '.'), $label('label'), 'self'),
             'PackageRegistrar::page' => self::make(['id', 'label', 'entry', 'permission', 'icon', 'handler'], 'page', $packaged('id', '/'), $access),
             'PackageRegistrar::dialog' => self::make(['id', 'label', 'entry', 'permission', 'icon', 'handler'], 'page', $packaged('id', '/'), $access),
             'PackageRegistrar::dashboardSection' => self::make(['id', 'label', 'entry', 'permission', 'sizes', 'defaultSize', 'handler'], 'dashboard_section', $packaged('id', '/'), $access),

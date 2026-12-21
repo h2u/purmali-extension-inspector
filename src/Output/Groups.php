@@ -11,7 +11,7 @@ final class Groups
         'settings' => 'settings', 'environment_variable' => 'settings', 'setup' => 'settings',
         'permission' => 'access', 'sign_in_method' => 'access', 'social_provider' => 'access', 'second_factor' => 'access',
         'navigation_group' => 'skynet', 'page' => 'skynet', 'settings_page' => 'skynet', 'dashboard_section' => 'skynet', 'editor_module' => 'skynet', 'skynet_panel' => 'skynet',
-        'route' => 'website', 'mount' => 'website', 'content_security_source' => 'website', 'robots_rule' => 'website', 'llms_section' => 'website',
+        'route' => 'website', 'mount' => 'website', 'content_security_source' => 'website', 'robots_rule' => 'website', 'llms_section' => 'website', 'sitemap_urls' => 'website',
         'template' => 'elements', 'chunk' => 'elements', 'snippet' => 'elements', 'handler' => 'elements', 'event' => 'elements', 'php_class' => 'elements',
         'markdown_directive' => 'elements', 'markdown_exposure' => 'elements',
         'field_type' => 'data', 'attribute_entity' => 'data', 'attribute' => 'data', 'form' => 'data', 'resource_type' => 'data',
