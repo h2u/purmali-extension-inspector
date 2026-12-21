@@ -20,7 +20,7 @@ final class Groups
         'ai_knowledge_source' => 'providers', 'pii_detector' => 'providers', 'point_contribution' => 'providers',
         'email_message' => 'email', 'email_layout' => 'email', 'email_contract' => 'email',
         'disk' => 'storage',
-        'schedule_action' => 'automation', 'pylon_schedule' => 'automation', 'operation' => 'automation', 'health_check' => 'automation', 'cache_part' => 'automation',
+        'schedule_action' => 'automation', 'pylon_schedule' => 'automation', 'operation' => 'automation', 'health_check' => 'automation', 'cache_part' => 'automation', 'session_scope' => 'automation',
         'api_area' => 'api', 'api_operation' => 'api',
         'translation' => 'technical', 'service' => 'technical', 'extension_point' => 'technical',
         'table' => 'data',
