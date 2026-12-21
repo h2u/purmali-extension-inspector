@@ -41,6 +41,7 @@ final class RegistrarWalkerTest extends TestCase
             ['markdown_exposure', 'chunks:acme.kit.card', []], ['markdown_directive', 'callout', []],
             ['schedule_action', 'acme.kit:cleanup', []],
             ['operation', 'acme.kit:rebuild', []],
+            ['log_channel', 'acme.kit:jobs', $label('log.jobs')],
             ['api_area', 'acme.kit', []], ['api_operation', 'acme.kit.list', []],
             ['pylon_schedule', 'acme.kit:sync', []],
             ['health_check', 'acme.kit:queue', $label('health.queue')],
