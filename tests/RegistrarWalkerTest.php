@@ -68,6 +68,37 @@ final class RegistrarWalkerTest extends TestCase
         self::assertSame([], $manifest['notes']);
     }
 
+    public function test_setup_adds_one_entry_per_inline_and_class_step(): void
+    {
+        $manifest = $this->inspect([
+            'register' => "\$package->setup([\n Step::make('storage')->required()->title('x::storage')->description('x::help')->fields(['disk']),\n PaymentStep::class,\n Step::make('region')->recommended()->required()->fields(['region', 'zone']),\n StoragePathStep::class,\n]);",
+            'classes' => [
+                'PaymentStep' => "use Purmali\\SDK\\Setup\\SetupStep;\nuse Purmali\\SDK\\Setup\\StepBuilder;\nfinal class PaymentStep implements SetupStep\n{\n public function define(StepBuilder \$step): void\n {\n \$step->recommended()->title('x::payment');\n \$step->fields(['token', 'currency']);\n }\n public function check(array \$values): array\n {\n return [];\n }\n}",
+                'StoragePathStep' => "use Purmali\\SDK\\Setup\\SetupStep;\nuse Purmali\\SDK\\Setup\\StepBuilder;\nfinal class StoragePathStep implements SetupStep\n{\n public function define(StepBuilder \$step): void\n {\n \$step->required()->fields(['path']);\n }\n public function check(array \$values): array\n {\n return [];\n }\n}",
+            ],
+            'methods' => '',
+        ], steps: true);
+
+        $setup = array_values(array_filter($manifest['contributions'], fn (array $e) => $e['kind'] === 'setup'));
+
+        self::assertSame([
+            ['acme/x/payment', ['fields' => 'token,currency', 'label' => 'x::payment', 'required' => false]],
+            ['acme/x/region', ['fields' => 'region,zone', 'required' => true]],
+            ['acme/x/storage', ['fields' => 'disk', 'label' => 'x::storage', 'required' => true]],
+            ['acme/x/storage_path', ['fields' => 'path', 'required' => true]],
+        ], array_map(fn (array $e) => [$e['id'], $e['facts']], $setup));
+        self::assertSame('settings', $setup[0]['group']);
+        self::assertSame([], $manifest['notes']);
+    }
+
+    public function test_setup_that_cannot_be_read_is_partial(): void
+    {
+        $manifest = $this->inspect(['register' => '$package->setup($this->steps());', 'methods' => 'private function steps(): array { return []; }'], steps: true);
+
+        self::assertSame([], array_filter($manifest['contributions'], fn (array $e) => $e['kind'] === 'setup'));
+        self::assertSame(['inspection_partial'], $manifest['notes']);
+    }
+
     public function test_first_page_adds_menu_group_and_settings_page(): void
     {
         $manifest = $this->inspect(['register' => "\$package->page('One', 'acme/x::one', 'one', 'acme.view');"], label: null);
@@ -154,9 +185,9 @@ final class RegistrarWalkerTest extends TestCase
      * @param  array{register: string, methods?: string, classes?: array<string, string>}  $code
      * @return array<string, mixed>
      */
-    private function inspect(array $code, ?string $label = 'acme/x::name'): array
+    private function inspect(array $code, ?string $label = 'acme/x::name', bool $steps = false): array
     {
-        $entry = "<?php\nnamespace Acme\\X;\nuse Purmali\\SDK\\Registration\\PackageRegistrar;\nfinal class XExtension\n{\n".($code['methods'] ?? '')."\npublic function register(PackageRegistrar \$package): void\n{\n".$code['register']."\n}\n}\n";
+        $entry = "<?php\nnamespace Acme\\X;\nuse Purmali\\SDK\\Registration\\PackageRegistrar;".($steps ? "\nuse Purmali\\SDK\\Setup\\Step;" : '')."\nfinal class XExtension\n{\n".($code['methods'] ?? '')."\npublic function register(PackageRegistrar \$package): void\n{\n".$code['register']."\n}\n}\n";
         $files = ['extension.json' => $this->manifestJson($label), 'src/XExtension.php' => $entry];
         foreach ($code['classes'] ?? [] as $class => $body) {
             $files["src/$class.php"] = "<?php\nnamespace Acme\\X;\n$body\n";

@@ -49,6 +49,7 @@ $inspection->texts();           // translation strings for the labels it reports
 
 - **From `extension.json`:** disks, permissions, extension points and the points the package uses.
 - **From the registrar class named by `entry`:** every call on the Purmali SDK registrars that the package makes in its `register` method. This includes calls made inside helper methods and helper classes, through builder variables, in fluent chains and in `foreach` loops over literal arrays. Examples: pages, routes, settings, forms, email, AI, Skynet panels and robots rules. The full list of contribution kinds is in `src/Output/Groups.php`.
+- **Setup steps:** `$package->setup([...])` gives one `setup` entry per step, id `<package>/<step>`, with the facts `required`, `label` (the title key, left out without a title) and `fields` (comma-joined). A step is `Step::make('id')` with its fluent chain, or a package class implementing `SetupStep`, whose id is the snake-case class name without a trailing `Step` and whose `define()` calls are read the same way. A steps list that is not a literal array, or a step that cannot be read, adds `inspection_partial`.
 - **Constant values:** arguments are resolved from literals, class and enum constants, and methods whose body is a single `return`.
 - **From `migrations/`:** the names of tables created or changed in `up()` and the migration's own methods it calls through `$this`, through `Schema::create`, `Schema::table` and `Schema::connection(...)`.
 - **From `lang/*.json`:** the package's own translation strings.

@@ -205,6 +205,9 @@ final class RegistrarWalker
         if ($rule['kind'] === null && $receiver->name === 'PackageRegistrar' && $method === 'uninstall') {
             $out->uninstall();
         }
+        if ($receiver->name === 'PackageRegistrar' && $method === 'setup') {
+            (new SetupSteps($this->classes, $this->resolver))->read($this->argument($args, 0, 'steps'), $frame->scope, $package, $out);
+        }
         if ($rule['kind'] !== null && $rule['id'] !== null) {
             $this->add($rule['kind'], ($rule['id'])($context), $rule['facts'] === null ? [] : ($rule['facts'])($context), $out);
         }

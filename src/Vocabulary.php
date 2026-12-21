@@ -94,6 +94,8 @@ final class Vocabulary
 
         $rules = [
             'PackageRegistrar::uninstall' => self::make(['callback']),
+            // One entry per step, read from the `steps` argument by SetupSteps.
+            'PackageRegistrar::setup' => self::make(['steps']),
             'PackageRegistrar::fieldType' => self::make(['type', 'editor'], 'field_type', fn (C $c) => $c->method('type', 'key')),
             'PackageRegistrar::attributeEntity' => self::make(['entity'], 'attribute_entity', fn (C $c) => $c->constructed('entity', 0, 'key')),
             'PackageRegistrar::attribute' => self::make(['entity', 'definition'], 'attribute', fn (C $c) => ($e = $c->string('entity')) === null || ! is_array($d = $c->value('definition')) || ! is_string($k = $d['key'] ?? null) ? null : $e."\n".$k),
