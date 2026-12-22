@@ -32,6 +32,7 @@ final class KitExtension
         $package->notificationEvent(new HeraldEvent('acme.kit:order', 'acme/kit::order'));
         $package->notificationRule(new HeraldRulePreset('acme.kit:alert', 'acme/kit::alert', 'acme.kit:order'));
         $package->placeholderSource(new Things);
+        $package->savedReply('thanks', ['title' => ['en' => 'Thanks'], 'body' => ['en' => 'Thanks, {name}.']]);
         $package->environmentVariable('API_KEY', 'acme/kit::env.key', EnvironmentVariableKind::Plain);
         $package->environmentVariable('TOKEN', 'acme/kit::env.token');
         $package->point('acme/core:cards')->add('weather', 'acme/kit::cards.weather', null)->add('news', 'acme/kit::cards.news', null);
