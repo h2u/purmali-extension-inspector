@@ -15,7 +15,7 @@ final class Groups
         'template' => 'elements', 'chunk' => 'elements', 'snippet' => 'elements', 'handler' => 'elements', 'event' => 'elements', 'php_class' => 'elements',
         'markdown_directive' => 'elements', 'markdown_exposure' => 'elements',
         'field_type' => 'data', 'attribute_entity' => 'data', 'attribute' => 'data', 'form' => 'data', 'resource_type' => 'data',
-        'media_collection' => 'data', 'file_usage' => 'data', 'text_entity' => 'data', 'form_action' => 'data', 'form_protection' => 'data', 'form_blocklist' => 'data', 'submission_exporter' => 'data', 'notification_event' => 'data', 'notification_rule' => 'data',
+        'media_collection' => 'data', 'file_usage' => 'data', 'text_entity' => 'data', 'form_action' => 'data', 'form_protection' => 'data', 'form_blocklist' => 'data', 'submission_exporter' => 'data', 'notification_event' => 'data', 'notification_rule' => 'data', 'saved_reply' => 'data',
         'storage_provider' => 'providers', 'email_provider' => 'providers', 'ai_provider' => 'providers', 'ai_action' => 'providers',
         'ai_knowledge_source' => 'providers', 'pii_detector' => 'providers', 'point_contribution' => 'providers', 'notification_channel' => 'providers', 'placeholder_source' => 'providers',
         'email_message' => 'email', 'email_layout' => 'email', 'email_contract' => 'email',
