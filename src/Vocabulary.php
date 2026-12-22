@@ -107,6 +107,8 @@ final class Vocabulary
             'PackageRegistrar::formAction' => self::make(['action'], 'form_action', fn (C $c) => $c->method('action', 'key'), fn (C $c) => ['label' => $c->method('action', 'labelKey')]),
             'PackageRegistrar::formProtection' => self::make(['protection'], 'form_protection', fn (C $c) => $c->method('protection', 'key'), fn (C $c) => ['label' => $c->method('protection', 'labelKey')]),
             'PackageRegistrar::formBlocklist' => self::make(['domains', 'words'], 'form_blocklist', fn (C $c) => $c->package),
+            'PackageRegistrar::notificationChannel' => self::make(['channel'], 'notification_channel', fn (C $c) => $c->method('channel', 'key'), fn (C $c) => ['label' => $c->method('channel', 'labelKey')]),
+            'PackageRegistrar::notificationEvent' => self::make(['event'], 'notification_event', fn (C $c) => $c->constructed('event', 0, 'key'), fn (C $c) => ['label' => $c->constructed('event', 1, 'labelKey')]),
             'PackageRegistrar::submissionExporter' => self::make(['exporter'], 'submission_exporter', fn (C $c) => $c->method('exporter', 'key'), fn (C $c) => ['label' => $c->method('exporter', 'labelKey')]),
             'PackageRegistrar::environmentVariable' => self::make(['name', 'label', 'kind'], 'environment_variable',
                 fn (C $c) => ($n = $c->string('name')) === null ? null : strtoupper(str_replace(['/', '-'], ['.', '_'], $c->package)).'.'.$n,

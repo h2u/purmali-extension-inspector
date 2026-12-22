@@ -5,6 +5,7 @@ namespace Acme\Kit;
 use Purmali\Attributes\AttributeEntity;
 use Purmali\Contracts\ElementType;
 use Purmali\Contracts\EnvironmentVariableKind;
+use Purmali\Herald\HeraldEvent;
 use Purmali\Mail\Delivery\EmailProvider;
 use Purmali\Rest\ApiAbilityArea;
 use Purmali\Rest\ApiOperation;
@@ -26,6 +27,8 @@ final class KitExtension
         $package->formProtection(new Things);
         $package->formBlocklist(['spam.example'], ['casino']);
         $package->submissionExporter(new Things);
+        $package->notificationChannel(new Things);
+        $package->notificationEvent(new HeraldEvent('acme.kit:order', 'acme/kit::order'));
         $package->environmentVariable('API_KEY', 'acme/kit::env.key', EnvironmentVariableKind::Plain);
         $package->environmentVariable('TOKEN', 'acme/kit::env.token');
         $package->point('acme/core:cards')->add('weather', 'acme/kit::cards.weather', null)->add('news', 'acme/kit::cards.news', null);
