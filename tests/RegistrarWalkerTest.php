@@ -22,6 +22,8 @@ final class RegistrarWalkerTest extends TestCase
             ['text_entity', 'acme_notes', []],
             ['form', 'acme/kit/contact', $label('contact')],
             ['form_action', 'acme.thing', $label('thing')],
+            ['form_protection', 'acme.thing', $label('thing')],
+            ['form_blocklist', 'acme/kit', []],
             ['submission_exporter', 'acme.thing', $label('thing')],
             ['environment_variable', 'ACME.KIT.API_KEY', ['kind' => 'plain', 'label' => 'acme/kit::env.key']],
             ['environment_variable', 'ACME.KIT.TOKEN', ['kind' => 'encrypted', 'label' => 'acme/kit::env.token']],
