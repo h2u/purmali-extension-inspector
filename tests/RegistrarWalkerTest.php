@@ -27,6 +27,8 @@ final class RegistrarWalkerTest extends TestCase
             ['submission_exporter', 'acme.thing', $label('thing')],
             ['notification_channel', 'acme.thing', $label('thing')],
             ['notification_event', 'acme.kit:order', $label('order')],
+            ['notification_rule', 'acme.kit:alert', $label('alert')],
+            ['placeholder_source', 'acme.thing', $label('thing')],
             ['environment_variable', 'ACME.KIT.API_KEY', ['kind' => 'plain', 'label' => 'acme/kit::env.key']],
             ['environment_variable', 'ACME.KIT.TOKEN', ['kind' => 'encrypted', 'label' => 'acme/kit::env.token']],
             ['point_contribution', 'acme/core:cards#acme.kit.news', ['label' => 'acme/kit::cards.news', 'point' => 'acme/core:cards']],
