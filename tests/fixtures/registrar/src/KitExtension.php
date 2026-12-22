@@ -23,6 +23,8 @@ final class KitExtension
         $package->textEntity('notes', null);
         $package->form(new FormSchema('contact', 'acme/kit::contact', []));
         $package->formAction(new Things);
+        $package->formProtection(new Things);
+        $package->formBlocklist(['spam.example'], ['casino']);
         $package->submissionExporter(new Things);
         $package->environmentVariable('API_KEY', 'acme/kit::env.key', EnvironmentVariableKind::Plain);
         $package->environmentVariable('TOKEN', 'acme/kit::env.token');
