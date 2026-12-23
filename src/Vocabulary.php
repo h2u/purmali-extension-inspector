@@ -187,7 +187,7 @@ final class Vocabulary
             'PackageSeo::robots' => self::make(['name', 'label', 'rules'], 'robots_rule', $packaged('name', '.'), $label('label'), 'self'),
             'PackageSeo::llmsSection' => self::make(['name', 'label', 'section'], 'llms_section', $packaged('name', '.'), $label('label'), 'self'),
             'PackageSeo::sitemap' => self::make(['name', 'label', 'urls'], 'sitemap_urls', $packaged('name', '.'), $label('label'), 'self'),
-            'PackageRegistrar::page' => self::make(['id', 'label', 'entry', 'permission', 'icon', 'handler', 'group'], 'page', $packaged('id', '/'), $access),
+            'PackageRegistrar::page' => self::make(['id', 'label', 'entry', 'permission', 'icon', 'handler', 'group', 'under'], 'page', $packaged('id', '/'), $access),
             'PackageRegistrar::dialog' => self::make(['id', 'label', 'entry', 'permission', 'icon', 'handler'], 'page', $packaged('id', '/'), $access),
             'PackageRegistrar::dashboardSection' => self::make(['id', 'label', 'entry', 'permission', 'sizes', 'defaultSize', 'handler'], 'dashboard_section', $packaged('id', '/'), $access),
             'PackageRegistrar::panel' => self::make(['slot', 'id', 'label', 'entry', 'permission', 'handler'], 'skynet_panel', $packaged('id', '/'), $access),
