@@ -112,6 +112,8 @@ final class Vocabulary
             'PackageRegistrar::notificationChannel' => self::make(['channel'], 'notification_channel', fn (C $c) => $c->method('channel', 'key'), fn (C $c) => ['label' => $c->method('channel', 'labelKey')]),
             'PackageRegistrar::notificationEvent' => self::make(['event'], 'notification_event', fn (C $c) => $c->constructed('event', 0, 'key'), fn (C $c) => ['label' => $c->constructed('event', 1, 'labelKey')]),
             'PackageRegistrar::notificationRule' => self::make(['preset'], 'notification_rule', fn (C $c) => $c->constructed('preset', 0, 'key'), fn (C $c) => ['label' => $c->constructed('preset', 1, 'nameKey')]),
+            'PackageRegistrar::webhookEvent' => self::make(['event'], 'webhook_event', fn (C $c) => $c->constructedMethod('event', 0, 'event', 'eventName')),
+            'PackageRegistrar::webhookFields' => self::make(['fields'], 'webhook_fields', fn (C $c) => ($event = $c->constructed('fields', 0, 'event')) === null ? null : $event.'@'.$c->dotted()),
             'PackageRegistrar::savedReply' => self::make(['name', 'definition'], 'saved_reply', fn (C $c) => ($n = $c->string('name')) === null ? null : str_replace('/', '.', $c->package).':'.$n),
             'PackageRegistrar::placeholderSource' => self::make(['source'], 'placeholder_source', fn (C $c) => $c->method('source', 'key'), fn (C $c) => ['label' => $c->method('source', 'labelKey')]),
             'PackageRegistrar::submissionExporter' => self::make(['exporter'], 'submission_exporter', fn (C $c) => $c->method('exporter', 'key'), fn (C $c) => ['label' => $c->method('exporter', 'labelKey')]),

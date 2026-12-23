@@ -53,6 +53,14 @@ final class RuleContext
         return is_string($class) ? $this->resolver->methodReturn($class, $method)->string() : null;
     }
 
+    /** What a single-return static method of a `::class` constructor argument returns, such as `eventName()` of the event. */
+    public function constructedMethod(string $name, int $position, string $parameter, string $method): ?string
+    {
+        $class = $this->constructed($name, $position, $parameter);
+
+        return $class === null ? null : $this->resolver->methodReturn($class, $method)->string();
+    }
+
     /** The backing value of an enum argument, from the package or the known CMS enums; `$default` when not passed. */
     public function enum(string $name, ?string $default = null): ?string
     {

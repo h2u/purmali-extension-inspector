@@ -15,6 +15,9 @@ use Purmali\SDK\Registration\PackageRegistrar;
 use Purmali\Security\ContentSecurityDirective;
 use Purmali\Storage\StorageProvider;
 use Purmali\Ai\AiAction;
+use Purmali\Webhooks\WebhookFieldType;
+use Purmali\Webhooks\WebhookEvent;
+use Purmali\Webhooks\WebhookEventFields;
 
 final class KitExtension
 {
@@ -31,6 +34,8 @@ final class KitExtension
         $package->notificationChannel(new Things);
         $package->notificationEvent(new HeraldEvent('acme.kit:order', 'acme/kit::order'));
         $package->notificationRule(new HeraldRulePreset('acme.kit:alert', 'acme/kit::alert', 'acme.kit:order'));
+        $package->webhookEvent(new WebhookEvent(OnOrderPaid::class, ['id' => WebhookFieldType::String], static fn (OnOrderPaid $event): array => ['id' => '1'], ['id' => '1']));
+        $package->webhookFields(new WebhookEventFields('OnPagePublish', ['count' => WebhookFieldType::Integer], static fn (): array => ['count' => 1], ['count' => 1]));
         $package->placeholderSource(new Things);
         $package->savedReply('thanks', ['title' => ['en' => 'Thanks'], 'body' => ['en' => 'Thanks, {name}.']]);
         $package->environmentVariable('API_KEY', 'acme/kit::env.key', EnvironmentVariableKind::Plain);

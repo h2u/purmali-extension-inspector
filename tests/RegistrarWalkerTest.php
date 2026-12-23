@@ -28,6 +28,7 @@ final class RegistrarWalkerTest extends TestCase
             ['notification_channel', 'acme.thing', $label('thing')],
             ['notification_event', 'acme.kit:order', $label('order')],
             ['notification_rule', 'acme.kit:alert', $label('alert')],
+            ['webhook_event', 'acme.kit:OnOrderPaid', []], ['webhook_fields', 'OnPagePublish@acme.kit', []],
             ['placeholder_source', 'acme.thing', $label('thing')],
             ['saved_reply', 'acme.kit:thanks', []],
             ['environment_variable', 'ACME.KIT.API_KEY', ['kind' => 'plain', 'label' => 'acme/kit::env.key']],
