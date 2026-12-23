@@ -35,6 +35,7 @@ final class RegistrarWalkerTest extends TestCase
             ['point_contribution', 'acme/core:cards#acme.kit.news', ['label' => 'acme/kit::cards.news', 'point' => 'acme/core:cards']],
             ['point_contribution', 'acme/core:cards#acme.kit.weather', ['label' => 'acme/kit::cards.weather', 'point' => 'acme/core:cards']],
             ['storage_provider', 'acme/kit/bucket', $label('bucket')],
+            ['pdf_driver', 'acme.thing', $label('orders')], ['pdf_font', 'Kit Sans', []],
             ['email_provider', 'acme/kit/mailer', $label('mailer')],
             ['ai_action', 'acme/kit/summarize', []],
             ['email_message', 'acme.kit.welcome', []], ['email_layout', 'acme.kit.frame', []], ['email_contract', 'acme.kit.signup', []],

@@ -37,6 +37,9 @@ final class KitExtension
         $package->environmentVariable('TOKEN', 'acme/kit::env.token');
         $package->point('acme/core:cards')->add('weather', 'acme/kit::cards.weather', null)->add('news', 'acme/kit::cards.news', null);
         $package->storageProviders()->register(new StorageProvider('acme/kit', 'bucket', 'acme/kit::bucket', [], null));
+        $package->pdfDrivers()->register(new Things);
+        $package->pdfDrivers()->font('Kit Sans', $package->root().'/fonts');
+        $package->providerSecrets();
         $package->emailProviders()->register(new EmailProvider('acme/kit', 'mailer', 'acme/kit::mailer', [], null, null));
         $package->aiActions()->register(new AiAction('acme/kit', 'summarize', 'page', [], 'manage', null, null));
         $package->emails()->message('acme.kit.welcome', []);

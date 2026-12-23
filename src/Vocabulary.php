@@ -40,12 +40,13 @@ final class Vocabulary
         'PackageAiKnowledge' => 'Purmali\\Ai\\Knowledge\\PackageAiKnowledge',
         'PackageContentSecurity' => 'Purmali\\Security\\PackageContentSecurity',
         'PackageSeo' => 'Purmali\\Seo\\PackageSeo',
+        'PackagePdfDrivers' => 'Purmali\\Pdf\\PackagePdfDrivers',
         'PackageUserData' => 'Purmali\\Users\\Data\\PackageUserData',
     ];
 
     /** Methods that add nothing; `Receiver::*` covers every method of a receiver. */
     public const INERT = [
-        'PackageRegistrar::package', 'PackageRegistrar::root',
+        'PackageRegistrar::package', 'PackageRegistrar::root', 'PackageRegistrar::providerSecrets',
         'PackageRoutes::prefix', 'PackageElements::prefix', 'PackageHealthChecks::prefix', 'PackagePiiDetectors::prefix', 'PackageAiKnowledge::prefix',
         'PackageSeo::id', 'PylonSchedule::*',
     ];
@@ -123,6 +124,9 @@ final class Vocabulary
             'PackageStorageProviders::register' => self::make(['provider'], 'storage_provider', $owned('provider'), fn (C $c) => ['label' => $c->constructed('provider', 2, 'label')]),
             'PackageRegistrar::emailProviders' => $builder('PackageEmailProviders'),
             'PackageEmailProviders::register' => self::make(['provider'], 'email_provider', $owned('provider'), fn (C $c) => ['label' => $c->constructed('provider', 2, 'label')]),
+            'PackageRegistrar::pdfDrivers' => $builder('PackagePdfDrivers'),
+            'PackagePdfDrivers::register' => self::make(['driver'], 'pdf_driver', fn (C $c) => $c->method('driver', 'key'), fn (C $c) => ['label' => $c->method('driver', 'label')]),
+            'PackagePdfDrivers::font' => self::make(['family', 'directory'], 'pdf_font', $same('family')),
             'PackageRegistrar::aiActions' => $builder('PackageAiActions'),
             'PackageAiActions::register' => self::make(['action'], 'ai_action', $owned('action')),
             'PackageRegistrar::emails' => $builder('PackageEmailMessages'),

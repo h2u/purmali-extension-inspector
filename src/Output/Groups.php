@@ -17,7 +17,7 @@ final class Groups
         'field_type' => 'data', 'attribute_entity' => 'data', 'attribute' => 'data', 'form' => 'data', 'resource_type' => 'data',
         'media_collection' => 'data', 'file_usage' => 'data', 'text_entity' => 'data', 'form_action' => 'data', 'form_protection' => 'data', 'form_blocklist' => 'data', 'submission_exporter' => 'data', 'notification_event' => 'data', 'notification_rule' => 'data', 'saved_reply' => 'data', 'user_data_provider' => 'data',
         'storage_provider' => 'providers', 'email_provider' => 'providers', 'ai_provider' => 'providers', 'ai_action' => 'providers',
-        'ai_knowledge_source' => 'providers', 'pii_detector' => 'providers', 'point_contribution' => 'providers', 'notification_channel' => 'providers', 'placeholder_source' => 'providers',
+        'ai_knowledge_source' => 'providers', 'pii_detector' => 'providers', 'point_contribution' => 'providers', 'notification_channel' => 'providers', 'placeholder_source' => 'providers', 'pdf_driver' => 'providers', 'pdf_font' => 'providers',
         'email_message' => 'email', 'email_layout' => 'email', 'email_contract' => 'email',
         'disk' => 'storage',
         'schedule_action' => 'automation', 'pylon_schedule' => 'automation', 'operation' => 'automation', 'health_check' => 'automation', 'cache_part' => 'automation', 'session_scope' => 'automation', 'log_channel' => 'automation',
