@@ -68,6 +68,7 @@ final class KitExtension
         $package->pylon()->schedule('sync', null)->everyFiveMinutes();
         $package->health()->check('queue', 'acme/kit::health.queue', null, null);
         $package->piiDetectors()->add('iban', null);
+        $package->userData()->provider('orders', Things::class);
         $package->aiKnowledge()->source(new Things);
         $package->contentSecurity()->allow(ContentSecurityDirective::Script, 'https://cdn.example', 'https://js.example');
         $package->seo()->robots('private', 'acme/kit::robots', [])->llmsSection('about', 'acme/kit::llms', null)

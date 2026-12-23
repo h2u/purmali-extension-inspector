@@ -40,6 +40,7 @@ final class Vocabulary
         'PackageAiKnowledge' => 'Purmali\\Ai\\Knowledge\\PackageAiKnowledge',
         'PackageContentSecurity' => 'Purmali\\Security\\PackageContentSecurity',
         'PackageSeo' => 'Purmali\\Seo\\PackageSeo',
+        'PackageUserData' => 'Purmali\\Users\\Data\\PackageUserData',
     ];
 
     /** Methods that add nothing; `Receiver::*` covers every method of a receiver. */
@@ -169,6 +170,8 @@ final class Vocabulary
             'PackageHealthChecks::check' => self::make(['name', 'label', 'kind', 'run', 'group'], 'health_check', $dotted('name'), $label('label')),
             'PackageRegistrar::piiDetectors' => $builder('PackagePiiDetectors'),
             'PackagePiiDetectors::add' => self::make(['name', 'detector'], 'pii_detector', $dotted('name')),
+            'PackageRegistrar::userData' => $builder('PackageUserData'),
+            'PackageUserData::provider' => self::make(['name', 'provider'], 'user_data_provider', $dotted('name'), fn (C $c) => ['label' => $c->method('provider', 'label')]),
             'PackageRegistrar::aiKnowledge' => $builder('PackageAiKnowledge'),
             'PackageAiKnowledge::source' => self::make(['source'], 'ai_knowledge_source', fn (C $c) => $c->method('source', 'id')),
             'PackageRegistrar::contentSecurity' => $builder('PackageContentSecurity'),

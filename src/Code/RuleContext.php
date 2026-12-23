@@ -44,12 +44,13 @@ final class RuleContext
         return $object instanceof ObjectValue ? $object->argument($position, $parameter)?->string() : null;
     }
 
-    /** What a single-return method of an object argument's class returns, such as `$type->key()`. */
+    /** What a single-return method of an object or `::class` argument returns, such as `$type->key()`. */
     public function method(string $name, string $method): ?string
     {
-        $object = $this->value($name);
+        $value = $this->value($name);
+        $class = $value instanceof ObjectValue ? $value->class : $value;
 
-        return $object instanceof ObjectValue ? $this->resolver->methodReturn($object->class, $method)->string() : null;
+        return is_string($class) ? $this->resolver->methodReturn($class, $method)->string() : null;
     }
 
     /** The backing value of an enum argument, from the package or the known CMS enums; `$default` when not passed. */
