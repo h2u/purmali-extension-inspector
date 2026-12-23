@@ -8,5 +8,7 @@ final class Things
 
     public function labelKey(): string { return 'acme/kit::thing'; }
 
+    public function label(): string { return 'acme/kit::orders'; }
+
     public function id(): string { return 'acme.kit:docs'; }
 }

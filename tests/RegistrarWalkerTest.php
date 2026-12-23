@@ -53,6 +53,7 @@ final class RegistrarWalkerTest extends TestCase
             ['pylon_schedule', 'acme.kit:sync', []],
             ['health_check', 'acme.kit:queue', $label('health.queue')],
             ['pii_detector', 'acme.kit:iban', []],
+            ['user_data_provider', 'acme.kit:orders', $label('orders')],
             ['ai_knowledge_source', 'acme.kit:docs', []],
             ['content_security_source', 'acme/kit/script-src/https://cdn.example', []],
             ['content_security_source', 'acme/kit/script-src/https://js.example', []],
