@@ -42,6 +42,7 @@ final class Vocabulary
         'PackageSeo' => 'Purmali\\Seo\\PackageSeo',
         'PackagePdfDrivers' => 'Purmali\\Pdf\\PackagePdfDrivers',
         'PackageUserData' => 'Purmali\\Users\\Data\\PackageUserData',
+        'PackageConsent' => 'Purmali\\Consent\\PackageConsent',
     ];
 
     /** Methods that add nothing; `Receiver::*` covers every method of a receiver. */
@@ -104,6 +105,8 @@ final class Vocabulary
             'PackageRegistrar::fieldType' => self::make(['type', 'editor'], 'field_type', fn (C $c) => $c->method('type', 'key')),
             'PackageRegistrar::attributeEntity' => self::make(['entity'], 'attribute_entity', fn (C $c) => $c->constructed('entity', 0, 'key')),
             'PackageRegistrar::attribute' => self::make(['entity', 'definition'], 'attribute', fn (C $c) => ($e = $c->string('entity')) === null || ! is_array($d = $c->value('definition')) || ! is_string($k = $d['key'] ?? null) ? null : $e."\n".$k),
+            'PackageRegistrar::attributeEntityFamily' => self::make(['name', 'ability', 'entities'], 'attribute_entity', fn (C $c) => ($n = $c->string('name')) === null ? null : $c->package.':'.$n.'.*'),
+            'PackageRegistrar::userGroupSource' => self::make(['name', 'class'], 'user_group_source', $dotted('name')),
             'PackageRegistrar::textEntity' => self::make(['name', 'audience'], 'text_entity', fn (C $c) => ($n = $c->string('name')) === null || preg_match('#^([a-z][a-z0-9]*)/#', $c->package, $m) !== 1 ? null : $m[1].'_'.$n),
             'PackageRegistrar::form' => self::make(['schema'], 'form', fn (C $c) => ($n = $c->constructed('schema', 0, 'name')) === null ? null : $c->package.'/'.$n, fn (C $c) => ['label' => $c->constructed('schema', 1, 'titleKey')]),
             'PackageRegistrar::formAction' => self::make(['action'], 'form_action', fn (C $c) => $c->method('action', 'key'), fn (C $c) => ['label' => $c->method('action', 'labelKey')]),
@@ -178,6 +181,9 @@ final class Vocabulary
             'PackagePiiDetectors::add' => self::make(['name', 'detector'], 'pii_detector', $dotted('name')),
             'PackageRegistrar::userData' => $builder('PackageUserData'),
             'PackageUserData::provider' => self::make(['name', 'provider'], 'user_data_provider', $dotted('name'), fn (C $c) => ['label' => $c->method('provider', 'label')]),
+            'PackageRegistrar::consent' => $builder('PackageConsent'),
+            'PackageConsent::purpose' => self::make(['name', 'label', 'description'], 'consent_purpose', $dotted('name'), $label('label')),
+            'PackageConsent::use' => self::make(['purpose', 'use'], 'consent_use', $same('use')),
             'PackageRegistrar::aiKnowledge' => $builder('PackageAiKnowledge'),
             'PackageAiKnowledge::source' => self::make(['source'], 'ai_knowledge_source', fn (C $c) => $c->method('source', 'id')),
             'PackageRegistrar::contentSecurity' => $builder('PackageContentSecurity'),
