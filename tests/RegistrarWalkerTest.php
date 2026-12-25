@@ -19,6 +19,7 @@ final class RegistrarWalkerTest extends TestCase
         $expected = [
             ['attribute', "page\nmood", []], ['attribute', "page\ntone", []],
             ['attribute_entity', 'acme.records', []],
+            ['attribute_entity', 'acme/kit:types.*', []], ['user_group_source', 'acme.kit:members', []],
             ['text_entity', 'acme_notes', []],
             ['form', 'acme/kit/contact', $label('contact')],
             ['form_action', 'acme.thing', $label('thing')],
@@ -56,6 +57,7 @@ final class RegistrarWalkerTest extends TestCase
             ['health_check', 'acme.kit:queue', $label('health.queue')],
             ['pii_detector', 'acme.kit:iban', []],
             ['user_data_provider', 'acme.kit:orders', $label('orders')],
+            ['consent_purpose', 'acme.kit:stats', $label('stats')], ['consent_use', 'Acme\\Kit\\Things', []],
             ['ai_knowledge_source', 'acme.kit:docs', []],
             ['content_security_source', 'acme/kit/script-src/https://cdn.example', []],
             ['content_security_source', 'acme/kit/script-src/https://js.example', []],
